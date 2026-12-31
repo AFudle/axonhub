@@ -92,6 +92,26 @@ func (_u *RequestExecutionUpdate) SetNillableRequestBodyChunked(v *bool) *Reques
 	return _u
 }
 
+// SetRequestBodyStorageState sets the "request_body_storage_state" field.
+func (_u *RequestExecutionUpdate) SetRequestBodyStorageState(v requestexecution.RequestBodyStorageState) *RequestExecutionUpdate {
+	_u.mutation.SetRequestBodyStorageState(v)
+	return _u
+}
+
+// SetNillableRequestBodyStorageState sets the "request_body_storage_state" field if the given value is not nil.
+func (_u *RequestExecutionUpdate) SetNillableRequestBodyStorageState(v *requestexecution.RequestBodyStorageState) *RequestExecutionUpdate {
+	if v != nil {
+		_u.SetRequestBodyStorageState(*v)
+	}
+	return _u
+}
+
+// ClearRequestBodyStorageState clears the value of the "request_body_storage_state" field.
+func (_u *RequestExecutionUpdate) ClearRequestBodyStorageState() *RequestExecutionUpdate {
+	_u.mutation.ClearRequestBodyStorageState()
+	return _u
+}
+
 // SetResponseHeaders sets the "response_headers" field.
 func (_u *RequestExecutionUpdate) SetResponseHeaders(v objects.JSONRawMessage) *RequestExecutionUpdate {
 	_u.mutation.SetResponseHeaders(v)
@@ -128,6 +148,26 @@ func (_u *RequestExecutionUpdate) ClearResponseBody() *RequestExecutionUpdate {
 	return _u
 }
 
+// SetResponseBodyStorageState sets the "response_body_storage_state" field.
+func (_u *RequestExecutionUpdate) SetResponseBodyStorageState(v requestexecution.ResponseBodyStorageState) *RequestExecutionUpdate {
+	_u.mutation.SetResponseBodyStorageState(v)
+	return _u
+}
+
+// SetNillableResponseBodyStorageState sets the "response_body_storage_state" field if the given value is not nil.
+func (_u *RequestExecutionUpdate) SetNillableResponseBodyStorageState(v *requestexecution.ResponseBodyStorageState) *RequestExecutionUpdate {
+	if v != nil {
+		_u.SetResponseBodyStorageState(*v)
+	}
+	return _u
+}
+
+// ClearResponseBodyStorageState clears the value of the "response_body_storage_state" field.
+func (_u *RequestExecutionUpdate) ClearResponseBodyStorageState() *RequestExecutionUpdate {
+	_u.mutation.ClearResponseBodyStorageState()
+	return _u
+}
+
 // SetResponseChunks sets the "response_chunks" field.
 func (_u *RequestExecutionUpdate) SetResponseChunks(v []objects.JSONRawMessage) *RequestExecutionUpdate {
 	_u.mutation.SetResponseChunks(v)
@@ -143,6 +183,26 @@ func (_u *RequestExecutionUpdate) AppendResponseChunks(v []objects.JSONRawMessag
 // ClearResponseChunks clears the value of the "response_chunks" field.
 func (_u *RequestExecutionUpdate) ClearResponseChunks() *RequestExecutionUpdate {
 	_u.mutation.ClearResponseChunks()
+	return _u
+}
+
+// SetResponseChunksStorageState sets the "response_chunks_storage_state" field.
+func (_u *RequestExecutionUpdate) SetResponseChunksStorageState(v requestexecution.ResponseChunksStorageState) *RequestExecutionUpdate {
+	_u.mutation.SetResponseChunksStorageState(v)
+	return _u
+}
+
+// SetNillableResponseChunksStorageState sets the "response_chunks_storage_state" field if the given value is not nil.
+func (_u *RequestExecutionUpdate) SetNillableResponseChunksStorageState(v *requestexecution.ResponseChunksStorageState) *RequestExecutionUpdate {
+	if v != nil {
+		_u.SetResponseChunksStorageState(*v)
+	}
+	return _u
+}
+
+// ClearResponseChunksStorageState clears the value of the "response_chunks_storage_state" field.
+func (_u *RequestExecutionUpdate) ClearResponseChunksStorageState() *RequestExecutionUpdate {
+	_u.mutation.ClearResponseChunksStorageState()
 	return _u
 }
 
@@ -430,6 +490,21 @@ func (_u *RequestExecutionUpdate) check() error {
 			return &ValidationError{Name: "external_id", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.external_id": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RequestBodyStorageState(); ok {
+		if err := requestexecution.RequestBodyStorageStateValidator(v); err != nil {
+			return &ValidationError{Name: "request_body_storage_state", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.request_body_storage_state": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResponseBodyStorageState(); ok {
+		if err := requestexecution.ResponseBodyStorageStateValidator(v); err != nil {
+			return &ValidationError{Name: "response_body_storage_state", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.response_body_storage_state": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResponseChunksStorageState(); ok {
+		if err := requestexecution.ResponseChunksStorageStateValidator(v); err != nil {
+			return &ValidationError{Name: "response_chunks_storage_state", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.response_chunks_storage_state": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := requestexecution.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.status": %w`, err)}
@@ -486,6 +561,12 @@ func (_u *RequestExecutionUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if value, ok := _u.mutation.RequestBodyChunked(); ok {
 		_spec.SetField(requestexecution.FieldRequestBodyChunked, field.TypeBool, value)
 	}
+	if value, ok := _u.mutation.RequestBodyStorageState(); ok {
+		_spec.SetField(requestexecution.FieldRequestBodyStorageState, field.TypeEnum, value)
+	}
+	if _u.mutation.RequestBodyStorageStateCleared() {
+		_spec.ClearField(requestexecution.FieldRequestBodyStorageState, field.TypeEnum)
+	}
 	if value, ok := _u.mutation.ResponseHeaders(); ok {
 		_spec.SetField(requestexecution.FieldResponseHeaders, field.TypeJSON, value)
 	}
@@ -508,6 +589,12 @@ func (_u *RequestExecutionUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if _u.mutation.ResponseBodyCleared() {
 		_spec.ClearField(requestexecution.FieldResponseBody, field.TypeJSON)
 	}
+	if value, ok := _u.mutation.ResponseBodyStorageState(); ok {
+		_spec.SetField(requestexecution.FieldResponseBodyStorageState, field.TypeEnum, value)
+	}
+	if _u.mutation.ResponseBodyStorageStateCleared() {
+		_spec.ClearField(requestexecution.FieldResponseBodyStorageState, field.TypeEnum)
+	}
 	if value, ok := _u.mutation.ResponseChunks(); ok {
 		_spec.SetField(requestexecution.FieldResponseChunks, field.TypeJSON, value)
 	}
@@ -518,6 +605,12 @@ func (_u *RequestExecutionUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if _u.mutation.ResponseChunksCleared() {
 		_spec.ClearField(requestexecution.FieldResponseChunks, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ResponseChunksStorageState(); ok {
+		_spec.SetField(requestexecution.FieldResponseChunksStorageState, field.TypeEnum, value)
+	}
+	if _u.mutation.ResponseChunksStorageStateCleared() {
+		_spec.ClearField(requestexecution.FieldResponseChunksStorageState, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.ErrorMessage(); ok {
 		_spec.SetField(requestexecution.FieldErrorMessage, field.TypeString, value)
@@ -711,6 +804,26 @@ func (_u *RequestExecutionUpdateOne) SetNillableRequestBodyChunked(v *bool) *Req
 	return _u
 }
 
+// SetRequestBodyStorageState sets the "request_body_storage_state" field.
+func (_u *RequestExecutionUpdateOne) SetRequestBodyStorageState(v requestexecution.RequestBodyStorageState) *RequestExecutionUpdateOne {
+	_u.mutation.SetRequestBodyStorageState(v)
+	return _u
+}
+
+// SetNillableRequestBodyStorageState sets the "request_body_storage_state" field if the given value is not nil.
+func (_u *RequestExecutionUpdateOne) SetNillableRequestBodyStorageState(v *requestexecution.RequestBodyStorageState) *RequestExecutionUpdateOne {
+	if v != nil {
+		_u.SetRequestBodyStorageState(*v)
+	}
+	return _u
+}
+
+// ClearRequestBodyStorageState clears the value of the "request_body_storage_state" field.
+func (_u *RequestExecutionUpdateOne) ClearRequestBodyStorageState() *RequestExecutionUpdateOne {
+	_u.mutation.ClearRequestBodyStorageState()
+	return _u
+}
+
 // SetResponseHeaders sets the "response_headers" field.
 func (_u *RequestExecutionUpdateOne) SetResponseHeaders(v objects.JSONRawMessage) *RequestExecutionUpdateOne {
 	_u.mutation.SetResponseHeaders(v)
@@ -747,6 +860,26 @@ func (_u *RequestExecutionUpdateOne) ClearResponseBody() *RequestExecutionUpdate
 	return _u
 }
 
+// SetResponseBodyStorageState sets the "response_body_storage_state" field.
+func (_u *RequestExecutionUpdateOne) SetResponseBodyStorageState(v requestexecution.ResponseBodyStorageState) *RequestExecutionUpdateOne {
+	_u.mutation.SetResponseBodyStorageState(v)
+	return _u
+}
+
+// SetNillableResponseBodyStorageState sets the "response_body_storage_state" field if the given value is not nil.
+func (_u *RequestExecutionUpdateOne) SetNillableResponseBodyStorageState(v *requestexecution.ResponseBodyStorageState) *RequestExecutionUpdateOne {
+	if v != nil {
+		_u.SetResponseBodyStorageState(*v)
+	}
+	return _u
+}
+
+// ClearResponseBodyStorageState clears the value of the "response_body_storage_state" field.
+func (_u *RequestExecutionUpdateOne) ClearResponseBodyStorageState() *RequestExecutionUpdateOne {
+	_u.mutation.ClearResponseBodyStorageState()
+	return _u
+}
+
 // SetResponseChunks sets the "response_chunks" field.
 func (_u *RequestExecutionUpdateOne) SetResponseChunks(v []objects.JSONRawMessage) *RequestExecutionUpdateOne {
 	_u.mutation.SetResponseChunks(v)
@@ -762,6 +895,26 @@ func (_u *RequestExecutionUpdateOne) AppendResponseChunks(v []objects.JSONRawMes
 // ClearResponseChunks clears the value of the "response_chunks" field.
 func (_u *RequestExecutionUpdateOne) ClearResponseChunks() *RequestExecutionUpdateOne {
 	_u.mutation.ClearResponseChunks()
+	return _u
+}
+
+// SetResponseChunksStorageState sets the "response_chunks_storage_state" field.
+func (_u *RequestExecutionUpdateOne) SetResponseChunksStorageState(v requestexecution.ResponseChunksStorageState) *RequestExecutionUpdateOne {
+	_u.mutation.SetResponseChunksStorageState(v)
+	return _u
+}
+
+// SetNillableResponseChunksStorageState sets the "response_chunks_storage_state" field if the given value is not nil.
+func (_u *RequestExecutionUpdateOne) SetNillableResponseChunksStorageState(v *requestexecution.ResponseChunksStorageState) *RequestExecutionUpdateOne {
+	if v != nil {
+		_u.SetResponseChunksStorageState(*v)
+	}
+	return _u
+}
+
+// ClearResponseChunksStorageState clears the value of the "response_chunks_storage_state" field.
+func (_u *RequestExecutionUpdateOne) ClearResponseChunksStorageState() *RequestExecutionUpdateOne {
+	_u.mutation.ClearResponseChunksStorageState()
 	return _u
 }
 
@@ -1062,6 +1215,21 @@ func (_u *RequestExecutionUpdateOne) check() error {
 			return &ValidationError{Name: "external_id", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.external_id": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RequestBodyStorageState(); ok {
+		if err := requestexecution.RequestBodyStorageStateValidator(v); err != nil {
+			return &ValidationError{Name: "request_body_storage_state", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.request_body_storage_state": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResponseBodyStorageState(); ok {
+		if err := requestexecution.ResponseBodyStorageStateValidator(v); err != nil {
+			return &ValidationError{Name: "response_body_storage_state", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.response_body_storage_state": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ResponseChunksStorageState(); ok {
+		if err := requestexecution.ResponseChunksStorageStateValidator(v); err != nil {
+			return &ValidationError{Name: "response_chunks_storage_state", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.response_chunks_storage_state": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Status(); ok {
 		if err := requestexecution.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.status": %w`, err)}
@@ -1135,6 +1303,12 @@ func (_u *RequestExecutionUpdateOne) sqlSave(ctx context.Context) (_node *Reques
 	if value, ok := _u.mutation.RequestBodyChunked(); ok {
 		_spec.SetField(requestexecution.FieldRequestBodyChunked, field.TypeBool, value)
 	}
+	if value, ok := _u.mutation.RequestBodyStorageState(); ok {
+		_spec.SetField(requestexecution.FieldRequestBodyStorageState, field.TypeEnum, value)
+	}
+	if _u.mutation.RequestBodyStorageStateCleared() {
+		_spec.ClearField(requestexecution.FieldRequestBodyStorageState, field.TypeEnum)
+	}
 	if value, ok := _u.mutation.ResponseHeaders(); ok {
 		_spec.SetField(requestexecution.FieldResponseHeaders, field.TypeJSON, value)
 	}
@@ -1157,6 +1331,12 @@ func (_u *RequestExecutionUpdateOne) sqlSave(ctx context.Context) (_node *Reques
 	if _u.mutation.ResponseBodyCleared() {
 		_spec.ClearField(requestexecution.FieldResponseBody, field.TypeJSON)
 	}
+	if value, ok := _u.mutation.ResponseBodyStorageState(); ok {
+		_spec.SetField(requestexecution.FieldResponseBodyStorageState, field.TypeEnum, value)
+	}
+	if _u.mutation.ResponseBodyStorageStateCleared() {
+		_spec.ClearField(requestexecution.FieldResponseBodyStorageState, field.TypeEnum)
+	}
 	if value, ok := _u.mutation.ResponseChunks(); ok {
 		_spec.SetField(requestexecution.FieldResponseChunks, field.TypeJSON, value)
 	}
@@ -1167,6 +1347,12 @@ func (_u *RequestExecutionUpdateOne) sqlSave(ctx context.Context) (_node *Reques
 	}
 	if _u.mutation.ResponseChunksCleared() {
 		_spec.ClearField(requestexecution.FieldResponseChunks, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ResponseChunksStorageState(); ok {
+		_spec.SetField(requestexecution.FieldResponseChunksStorageState, field.TypeEnum, value)
+	}
+	if _u.mutation.ResponseChunksStorageStateCleared() {
+		_spec.ClearField(requestexecution.FieldResponseChunksStorageState, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.ErrorMessage(); ok {
 		_spec.SetField(requestexecution.FieldErrorMessage, field.TypeString, value)

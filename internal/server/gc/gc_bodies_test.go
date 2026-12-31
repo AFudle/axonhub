@@ -597,6 +597,63 @@ func TestCleanupRequestBodies_PostgresImmutableJSON(t *testing.T) {
 	require.Equal(t, 1, item.EstimatedCount)
 }
 
+func TestCleanupBodies_MarksClearedStorageState(t *testing.T) {
+	worker, ctx, fsStorage, baseDir := setupWorkerWithFSStorage(t)
+	client := worker.Ent
+
+	proj, err := client.Project.Create().
+		SetName("cleared-state").
+		SetStatus(project.StatusActive).
+		Save(ctx)
+	require.NoError(t, err)
+
+	oldAt := time.Now().AddDate(0, 0, -10)
+	req, err := client.Request.Create().
+		SetProjectID(proj.ID).
+		SetCreatedAt(oldAt).
+		SetDataStorageID(fsStorage.ID).
+		SetModelID("gpt-4").
+		SetFormat("openai/chat_completions").
+		SetSource(request.SourceAPI).
+		SetStatus(request.StatusCompleted).
+		SetStream(true).
+		SetClientIP("127.0.0.1").
+		SetRequestBody(objects.JSONRawMessage(`{}`)).
+		SetRequestBodyStorageState(request.RequestBodyStorageStateExternal).
+		SetResponseBody(biz.ExternalResponseBodyMarker).
+		SetResponseBodyStorageState(request.ResponseBodyStorageStateExternal).
+		SetResponseChunks(biz.ExternalResponseChunksMarker).
+		SetResponseChunksStorageState(request.ResponseChunksStorageStateExternal).
+		Save(ctx)
+	require.NoError(t, err)
+
+	createFileForKey(t, baseDir, biz.GenerateRequestBodyKey(proj.ID, req.ID))
+	createFileForKey(t, baseDir, biz.GenerateResponseBodyKey(proj.ID, req.ID))
+	createFileForKey(t, baseDir, biz.GenerateResponseChunksKey(proj.ID, req.ID))
+
+	require.NoError(t, worker.cleanupRequestBodies(ctx, 7))
+	require.NoError(t, worker.cleanupResponseBodies(ctx, 7))
+	require.NoError(t, worker.cleanupResponseChunks(ctx, 7))
+
+	req = client.Request.GetX(ctx, req.ID)
+	require.NotNil(t, req.RequestBodyStorageState)
+	require.Equal(t, request.RequestBodyStorageStateCleared, *req.RequestBodyStorageState)
+	require.NotNil(t, req.ResponseBodyStorageState)
+	require.Equal(t, request.ResponseBodyStorageStateCleared, *req.ResponseBodyStorageState)
+	require.NotNil(t, req.ResponseChunksStorageState)
+	require.Equal(t, request.ResponseChunksStorageStateCleared, *req.ResponseChunksStorageState)
+
+	// Reloading via RequestService must return CLEARED rather than NOT_FOUND even though external files were deleted.
+	reqSvc := newBodyTestRequestService(worker)
+	payloads := reqSvc.LoadRequestPayloads(ctx, req)
+	require.Equal(t, biz.PayloadStorageStateCleared, payloads.RequestBody.StorageState)
+	require.Equal(t, biz.PayloadLoadStateCleared, payloads.RequestBody.LoadState)
+	require.Equal(t, biz.PayloadStorageStateCleared, payloads.ResponseBody.StorageState)
+	require.Equal(t, biz.PayloadLoadStateCleared, payloads.ResponseBody.LoadState)
+	require.Equal(t, biz.PayloadStorageStateCleared, payloads.ResponseChunks.StorageState)
+	require.Equal(t, biz.PayloadLoadStateCleared, payloads.ResponseChunks.LoadState)
+}
+
 func newBodyTestRequestService(worker *Worker) *biz.RequestService {
 	return biz.NewRequestService(
 		worker.Ent,

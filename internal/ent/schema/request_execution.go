@@ -112,6 +112,12 @@ func (RequestExecution) Fields() []ent.Field {
 			Default(false).
 			Annotations(entgql.Skip()).
 			Comment("Request body is a manifest referencing project-scoped content chunks"),
+		field.Enum("request_body_storage_state").
+			Values("database", "external_pending", "external", "write_failed", "not_stored", "cleared").
+			Optional().
+			Nillable().
+			Annotations(entgql.Skip()).
+			Comment("Persistence state of request_body payload"),
 		// The final response from the provider.
 		// e.g: the provider response with Claude format, and the user expects the response with OpenAI format, the response_body is the Claude response format.
 		field.JSON("response_headers", objects.JSONRawMessage{}).
@@ -120,11 +126,23 @@ func (RequestExecution) Fields() []ent.Field {
 		field.JSON("response_body", objects.JSONRawMessage{}).Optional().Annotations(
 			entgql.Directives(forceResolver()),
 		),
+		field.Enum("response_body_storage_state").
+			Values("database", "external_pending", "external", "write_failed", "not_stored", "cleared").
+			Optional().
+			Nillable().
+			Annotations(entgql.Skip()).
+			Comment("Persistence state of response_body payload"),
 		// The streaming response chunks from the provider.
 		// e.g: the provider response with Claude format, and the user expects the response with OpenAI format, the response_chunks is the Claude response format.
 		field.JSON("response_chunks", []objects.JSONRawMessage{}).Optional().Annotations(
 			entgql.Directives(forceResolver()),
 		),
+		field.Enum("response_chunks_storage_state").
+			Values("database", "external_pending", "external", "write_failed", "not_stored", "cleared").
+			Optional().
+			Nillable().
+			Annotations(entgql.Skip()).
+			Comment("Persistence state of response_chunks payload"),
 		field.String("error_message").Optional(),
 		field.Int("response_status_code").Optional().Nillable().
 			Comment("HTTP status code from the upstream provider"),

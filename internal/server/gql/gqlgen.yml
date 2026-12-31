@@ -18,6 +18,7 @@ schema:
   - cost.graphql
   - analytics.graphql
   - plugin.graphql
+  - request_payload.graphql
 
 omit_gqlgen_version_in_file_notice: true
 
@@ -73,6 +74,16 @@ converters:
 
 # This section declares type mapping between the GraphQL and Go type systems.
 models:
+  PayloadStorageState:
+    model: github.com/looplj/axonhub/internal/server/biz.PayloadStorageState
+  PayloadLoadState:
+    model: github.com/looplj/axonhub/internal/server/biz.PayloadLoadState
+  JSONPayload:
+    model: github.com/looplj/axonhub/internal/server/biz.JSONPayload
+  JSONChunksPayload:
+    model: github.com/looplj/axonhub/internal/server/biz.JSONChunksPayload
+  RequestPayloads:
+    model: github.com/looplj/axonhub/internal/server/biz.RequestPayloads
   ModelCatalogFallbackReason:
     model: github.com/looplj/axonhub/internal/server/biz.ModelCatalogFallbackReason
   ReferencePriceField:

@@ -52,12 +52,18 @@ type Request struct {
 	RequestBody objects.JSONRawMessage `json:"request_body,omitempty"`
 	// Request body is a manifest referencing project-scoped content chunks
 	RequestBodyChunked bool `json:"request_body_chunked,omitempty"`
+	// Persistence state of request_body payload
+	RequestBodyStorageState *request.RequestBodyStorageState `json:"request_body_storage_state,omitempty"`
 	// Response headers sent to the client, with sensitive values masked
 	ResponseHeaders objects.JSONRawMessage `json:"response_headers,omitempty"`
 	// ResponseBody holds the value of the "response_body" field.
 	ResponseBody objects.JSONRawMessage `json:"response_body,omitempty"`
+	// Persistence state of response_body payload
+	ResponseBodyStorageState *request.ResponseBodyStorageState `json:"response_body_storage_state,omitempty"`
 	// ResponseChunks holds the value of the "response_chunks" field.
 	ResponseChunks []objects.JSONRawMessage `json:"response_chunks,omitempty"`
+	// Persistence state of response_chunks payload
+	ResponseChunksStorageState *request.ResponseChunksStorageState `json:"response_chunks_storage_state,omitempty"`
 	// ChannelID holds the value of the "channel_id" field.
 	ChannelID int `json:"channel_id,omitempty"`
 	// ExternalID holds the value of the "external_id" field.
@@ -212,7 +218,7 @@ func (*Request) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case request.FieldID, request.FieldAPIKeyID, request.FieldUserID, request.FieldProjectID, request.FieldTraceID, request.FieldDataStorageID, request.FieldChannelID, request.FieldMetricsLatencyMs, request.FieldMetricsFirstTokenLatencyMs, request.FieldMetricsReasoningDurationMs, request.FieldContentStorageID:
 			values[i] = new(sql.NullInt64)
-		case request.FieldSource, request.FieldModelID, request.FieldReasoningEffort, request.FieldFormat, request.FieldExternalID, request.FieldStatus, request.FieldClientIP, request.FieldUserAgent, request.FieldContentStorageKey:
+		case request.FieldSource, request.FieldModelID, request.FieldReasoningEffort, request.FieldFormat, request.FieldRequestBodyStorageState, request.FieldResponseBodyStorageState, request.FieldResponseChunksStorageState, request.FieldExternalID, request.FieldStatus, request.FieldClientIP, request.FieldUserAgent, request.FieldContentStorageKey:
 			values[i] = new(sql.NullString)
 		case request.FieldCreatedAt, request.FieldUpdatedAt, request.FieldContentSavedAt:
 			values[i] = new(sql.NullTime)
@@ -326,6 +332,13 @@ func (_m *Request) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.RequestBodyChunked = value.Bool
 			}
+		case request.FieldRequestBodyStorageState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field request_body_storage_state", values[i])
+			} else if value.Valid {
+				_m.RequestBodyStorageState = new(request.RequestBodyStorageState)
+				*_m.RequestBodyStorageState = request.RequestBodyStorageState(value.String)
+			}
 		case request.FieldResponseHeaders:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field response_headers", values[i])
@@ -342,6 +355,13 @@ func (_m *Request) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field response_body: %w", err)
 				}
 			}
+		case request.FieldResponseBodyStorageState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field response_body_storage_state", values[i])
+			} else if value.Valid {
+				_m.ResponseBodyStorageState = new(request.ResponseBodyStorageState)
+				*_m.ResponseBodyStorageState = request.ResponseBodyStorageState(value.String)
+			}
 		case request.FieldResponseChunks:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field response_chunks", values[i])
@@ -349,6 +369,13 @@ func (_m *Request) assignValues(columns []string, values []any) error {
 				if err := json.Unmarshal(*value, &_m.ResponseChunks); err != nil {
 					return fmt.Errorf("unmarshal field response_chunks: %w", err)
 				}
+			}
+		case request.FieldResponseChunksStorageState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field response_chunks_storage_state", values[i])
+			} else if value.Valid {
+				_m.ResponseChunksStorageState = new(request.ResponseChunksStorageState)
+				*_m.ResponseChunksStorageState = request.ResponseChunksStorageState(value.String)
 			}
 		case request.FieldChannelID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -554,14 +581,29 @@ func (_m *Request) String() string {
 	builder.WriteString("request_body_chunked=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RequestBodyChunked))
 	builder.WriteString(", ")
+	if v := _m.RequestBodyStorageState; v != nil {
+		builder.WriteString("request_body_storage_state=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
 	builder.WriteString("response_headers=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ResponseHeaders))
 	builder.WriteString(", ")
 	builder.WriteString("response_body=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ResponseBody))
 	builder.WriteString(", ")
+	if v := _m.ResponseBodyStorageState; v != nil {
+		builder.WriteString("response_body_storage_state=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
 	builder.WriteString("response_chunks=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ResponseChunks))
+	builder.WriteString(", ")
+	if v := _m.ResponseChunksStorageState; v != nil {
+		builder.WriteString("response_chunks_storage_state=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("channel_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ChannelID))

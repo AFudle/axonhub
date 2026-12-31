@@ -544,9 +544,12 @@ var schemaGraph = func() *sqlgraph.Schema {
 			request.FieldRequestHeaders:             {Type: field.TypeJSON, Column: request.FieldRequestHeaders},
 			request.FieldRequestBody:                {Type: field.TypeJSON, Column: request.FieldRequestBody},
 			request.FieldRequestBodyChunked:         {Type: field.TypeBool, Column: request.FieldRequestBodyChunked},
+			request.FieldRequestBodyStorageState:    {Type: field.TypeEnum, Column: request.FieldRequestBodyStorageState},
 			request.FieldResponseHeaders:            {Type: field.TypeJSON, Column: request.FieldResponseHeaders},
 			request.FieldResponseBody:               {Type: field.TypeJSON, Column: request.FieldResponseBody},
+			request.FieldResponseBodyStorageState:   {Type: field.TypeEnum, Column: request.FieldResponseBodyStorageState},
 			request.FieldResponseChunks:             {Type: field.TypeJSON, Column: request.FieldResponseChunks},
+			request.FieldResponseChunksStorageState: {Type: field.TypeEnum, Column: request.FieldResponseChunksStorageState},
 			request.FieldChannelID:                  {Type: field.TypeInt, Column: request.FieldChannelID},
 			request.FieldExternalID:                 {Type: field.TypeString, Column: request.FieldExternalID},
 			request.FieldStatus:                     {Type: field.TypeEnum, Column: request.FieldStatus},
@@ -623,9 +626,12 @@ var schemaGraph = func() *sqlgraph.Schema {
 			requestexecution.FieldChannelAPIKeySuffix:        {Type: field.TypeString, Column: requestexecution.FieldChannelAPIKeySuffix},
 			requestexecution.FieldRequestBody:                {Type: field.TypeJSON, Column: requestexecution.FieldRequestBody},
 			requestexecution.FieldRequestBodyChunked:         {Type: field.TypeBool, Column: requestexecution.FieldRequestBodyChunked},
+			requestexecution.FieldRequestBodyStorageState:    {Type: field.TypeEnum, Column: requestexecution.FieldRequestBodyStorageState},
 			requestexecution.FieldResponseHeaders:            {Type: field.TypeJSON, Column: requestexecution.FieldResponseHeaders},
 			requestexecution.FieldResponseBody:               {Type: field.TypeJSON, Column: requestexecution.FieldResponseBody},
+			requestexecution.FieldResponseBodyStorageState:   {Type: field.TypeEnum, Column: requestexecution.FieldResponseBodyStorageState},
 			requestexecution.FieldResponseChunks:             {Type: field.TypeJSON, Column: requestexecution.FieldResponseChunks},
+			requestexecution.FieldResponseChunksStorageState: {Type: field.TypeEnum, Column: requestexecution.FieldResponseChunksStorageState},
 			requestexecution.FieldErrorMessage:               {Type: field.TypeString, Column: requestexecution.FieldErrorMessage},
 			requestexecution.FieldResponseStatusCode:         {Type: field.TypeInt, Column: requestexecution.FieldResponseStatusCode},
 			requestexecution.FieldStatus:                     {Type: field.TypeEnum, Column: requestexecution.FieldStatus},
@@ -4054,6 +4060,11 @@ func (f *RequestFilter) WhereRequestBodyChunked(p entql.BoolP) {
 	f.Where(p.Field(request.FieldRequestBodyChunked))
 }
 
+// WhereRequestBodyStorageState applies the entql string predicate on the request_body_storage_state field.
+func (f *RequestFilter) WhereRequestBodyStorageState(p entql.StringP) {
+	f.Where(p.Field(request.FieldRequestBodyStorageState))
+}
+
 // WhereResponseHeaders applies the entql json.RawMessage predicate on the response_headers field.
 func (f *RequestFilter) WhereResponseHeaders(p entql.BytesP) {
 	f.Where(p.Field(request.FieldResponseHeaders))
@@ -4064,9 +4075,19 @@ func (f *RequestFilter) WhereResponseBody(p entql.BytesP) {
 	f.Where(p.Field(request.FieldResponseBody))
 }
 
+// WhereResponseBodyStorageState applies the entql string predicate on the response_body_storage_state field.
+func (f *RequestFilter) WhereResponseBodyStorageState(p entql.StringP) {
+	f.Where(p.Field(request.FieldResponseBodyStorageState))
+}
+
 // WhereResponseChunks applies the entql json.RawMessage predicate on the response_chunks field.
 func (f *RequestFilter) WhereResponseChunks(p entql.BytesP) {
 	f.Where(p.Field(request.FieldResponseChunks))
+}
+
+// WhereResponseChunksStorageState applies the entql string predicate on the response_chunks_storage_state field.
+func (f *RequestFilter) WhereResponseChunksStorageState(p entql.StringP) {
+	f.Where(p.Field(request.FieldResponseChunksStorageState))
 }
 
 // WhereChannelID applies the entql int predicate on the channel_id field.
@@ -4542,6 +4563,11 @@ func (f *RequestExecutionFilter) WhereRequestBodyChunked(p entql.BoolP) {
 	f.Where(p.Field(requestexecution.FieldRequestBodyChunked))
 }
 
+// WhereRequestBodyStorageState applies the entql string predicate on the request_body_storage_state field.
+func (f *RequestExecutionFilter) WhereRequestBodyStorageState(p entql.StringP) {
+	f.Where(p.Field(requestexecution.FieldRequestBodyStorageState))
+}
+
 // WhereResponseHeaders applies the entql json.RawMessage predicate on the response_headers field.
 func (f *RequestExecutionFilter) WhereResponseHeaders(p entql.BytesP) {
 	f.Where(p.Field(requestexecution.FieldResponseHeaders))
@@ -4552,9 +4578,19 @@ func (f *RequestExecutionFilter) WhereResponseBody(p entql.BytesP) {
 	f.Where(p.Field(requestexecution.FieldResponseBody))
 }
 
+// WhereResponseBodyStorageState applies the entql string predicate on the response_body_storage_state field.
+func (f *RequestExecutionFilter) WhereResponseBodyStorageState(p entql.StringP) {
+	f.Where(p.Field(requestexecution.FieldResponseBodyStorageState))
+}
+
 // WhereResponseChunks applies the entql json.RawMessage predicate on the response_chunks field.
 func (f *RequestExecutionFilter) WhereResponseChunks(p entql.BytesP) {
 	f.Where(p.Field(requestexecution.FieldResponseChunks))
+}
+
+// WhereResponseChunksStorageState applies the entql string predicate on the response_chunks_storage_state field.
+func (f *RequestExecutionFilter) WhereResponseChunksStorageState(p entql.StringP) {
+	f.Where(p.Field(requestexecution.FieldResponseChunksStorageState))
 }
 
 // WhereErrorMessage applies the entql string predicate on the error_message field.

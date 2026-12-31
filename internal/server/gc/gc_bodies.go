@@ -134,7 +134,13 @@ func (w *Worker) stripRequestPayloads(ctx context.Context, kind bodyPayloadKind,
 
 		reqs, err := query.
 			Modify(func(s *sql.Selector) {
-				applyBodyPayloadPredicate(s, kind, primaryID, request.FieldRequestBody, request.FieldRequestHeaders, request.FieldResponseBody, request.FieldResponseHeaders, request.FieldResponseChunks, request.FieldDataStorageID)
+				applyBodyPayloadPredicate(
+					s, kind, primaryID,
+					request.FieldRequestBody, request.FieldRequestHeaders,
+					request.FieldResponseBody, request.FieldResponseHeaders,
+					request.FieldResponseChunks, request.FieldDataStorageID,
+					request.FieldRequestBodyStorageState, request.FieldResponseBodyStorageState, request.FieldResponseChunksStorageState,
+				)
 			}).
 			Order(ent.Asc(request.FieldID)).
 			Limit(batchSize).
@@ -208,7 +214,13 @@ func (w *Worker) stripExecutionPayloads(ctx context.Context, kind bodyPayloadKin
 
 		execs, err := query.
 			Modify(func(s *sql.Selector) {
-				applyBodyPayloadPredicate(s, kind, primaryID, requestexecution.FieldRequestBody, requestexecution.FieldRequestHeaders, requestexecution.FieldResponseBody, requestexecution.FieldResponseHeaders, requestexecution.FieldResponseChunks, requestexecution.FieldDataStorageID)
+				applyBodyPayloadPredicate(
+					s, kind, primaryID,
+					requestexecution.FieldRequestBody, requestexecution.FieldRequestHeaders,
+					requestexecution.FieldResponseBody, requestexecution.FieldResponseHeaders,
+					requestexecution.FieldResponseChunks, requestexecution.FieldDataStorageID,
+					requestexecution.FieldRequestBodyStorageState, requestexecution.FieldResponseBodyStorageState, requestexecution.FieldResponseChunksStorageState,
+				)
 			}).
 			Order(ent.Asc(requestexecution.FieldID)).
 			Limit(batchSize).
@@ -265,13 +277,19 @@ func (w *Worker) clearRequestPayloadColumns(ctx context.Context, kind bodyPayloa
 		switch kind {
 		case bodyPayloadRequest:
 			// request_body 是 Immutable JSON；同时解除标记和引用，不能留下半个载荷。
-			upd = upd.SetRequestBodyChunked(false).ClearRequestHeaders().Modify(func(u *sql.UpdateBuilder) {
-				setImmutableJSONObject(u, request.FieldRequestBody)
-			})
+			upd = upd.SetRequestBodyChunked(false).
+				SetRequestBodyStorageState(request.RequestBodyStorageStateCleared).
+				ClearRequestHeaders().
+				Modify(func(u *sql.UpdateBuilder) {
+					setImmutableJSONObject(u, request.FieldRequestBody)
+				})
 		case bodyPayloadResponse:
-			upd = upd.SetResponseBody(emptyJSONObject).ClearResponseHeaders()
+			upd = upd.SetResponseBody(emptyJSONObject).
+				SetResponseBodyStorageState(request.ResponseBodyStorageStateCleared).
+				ClearResponseHeaders()
 		case bodyPayloadChunks:
-			upd = upd.SetResponseChunks(emptyJSONArray)
+			upd = upd.SetResponseChunks(emptyJSONArray).
+				SetResponseChunksStorageState(request.ResponseChunksStorageStateCleared)
 		}
 
 		if _, err := upd.Save(txCtx); err != nil {
@@ -300,13 +318,19 @@ func (w *Worker) clearExecutionPayloadColumns(ctx context.Context, kind bodyPayl
 
 		switch kind {
 		case bodyPayloadRequest:
-			upd = upd.SetRequestBodyChunked(false).ClearRequestHeaders().Modify(func(u *sql.UpdateBuilder) {
-				setImmutableJSONObject(u, requestexecution.FieldRequestBody)
-			})
+			upd = upd.SetRequestBodyChunked(false).
+				SetRequestBodyStorageState(requestexecution.RequestBodyStorageStateCleared).
+				ClearRequestHeaders().
+				Modify(func(u *sql.UpdateBuilder) {
+					setImmutableJSONObject(u, requestexecution.FieldRequestBody)
+				})
 		case bodyPayloadResponse:
-			upd = upd.SetResponseBody(emptyJSONObject).ClearResponseHeaders()
+			upd = upd.SetResponseBody(emptyJSONObject).
+				SetResponseBodyStorageState(requestexecution.ResponseBodyStorageStateCleared).
+				ClearResponseHeaders()
 		case bodyPayloadChunks:
-			upd = upd.SetResponseChunks(emptyJSONArray)
+			upd = upd.SetResponseChunks(emptyJSONArray).
+				SetResponseChunksStorageState(requestexecution.ResponseChunksStorageStateCleared)
 		}
 
 		if _, err := upd.Save(txCtx); err != nil {
@@ -415,6 +439,7 @@ func applyBodyPayloadPredicate(
 	kind bodyPayloadKind,
 	primaryID int,
 	bodyCol, headersCol, responseCol, responseHeadersCol, chunksCol, storageCol string,
+	reqStateCol, respStateCol, chunksStateCol string,
 ) {
 	s.Where(sql.P(func(b *sql.Builder) {
 		b.WriteByte('(')
@@ -424,9 +449,10 @@ func applyBodyPayloadPredicate(
 			appendJSONNotPlaceholder(b, s, bodyCol, "{}", "null", "")
 			b.WriteString(" OR ")
 			appendJSONNotPlaceholder(b, s, headersCol, "{}", "null", "")
+			appendExternalStatePredicate(b, s, reqStateCol)
 
 			if primaryID > 0 {
-				// 生产外存：DB 里 request_body 是 {}，靠 headers 还在判断对象未剥。
+				// 历史生产外存：DB 里 request_body 是 {}，靠 headers 还在判断对象未剥。
 				b.WriteString(" OR (")
 				b.WriteString(s.C(storageCol))
 				b.WriteString(" IS NOT NULL AND ")
@@ -441,14 +467,26 @@ func applyBodyPayloadPredicate(
 			appendJSONNotPlaceholder(b, s, responseCol, "{}", "null", "")
 			b.WriteString(" OR ")
 			appendJSONNotPlaceholder(b, s, responseHeadersCol, "{}", "null", "")
+			appendExternalStatePredicate(b, s, respStateCol)
 			appendExternalNullPayload(b, s, primaryID, storageCol, responseCol)
 		case bodyPayloadChunks:
 			appendJSONNotPlaceholder(b, s, chunksCol, "[]", "{}", "null", "")
+			appendExternalStatePredicate(b, s, chunksStateCol)
 			appendExternalNullPayload(b, s, primaryID, storageCol, chunksCol)
 		}
 
 		b.WriteByte(')')
 	}))
+}
+
+func appendExternalStatePredicate(b *sql.Builder, s *sql.Selector, stateCol string) {
+	b.WriteString(" OR (")
+	b.WriteString(s.C(stateCol))
+	b.WriteString(" IN (")
+	b.Arg("external")
+	b.WriteByte(',')
+	b.Arg("external_pending")
+	b.WriteString("))")
 }
 
 func appendExternalNullPayload(b *sql.Builder, s *sql.Selector, primaryID int, storageCol, payloadCol string) {

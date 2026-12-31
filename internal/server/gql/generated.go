@@ -980,6 +980,18 @@ type ComplexityRoot struct {
 		User    func(childComplexity int) int
 	}
 
+	JSONChunksPayload struct {
+		Data         func(childComplexity int) int
+		LoadState    func(childComplexity int) int
+		StorageState func(childComplexity int) int
+	}
+
+	JSONPayload struct {
+		Data         func(childComplexity int) int
+		LoadState    func(childComplexity int) int
+		StorageState func(childComplexity int) int
+	}
+
 	Model struct {
 		AssociatedChannelCount func(childComplexity int) int
 		CatalogAliases         func(childComplexity int) int
@@ -1863,6 +1875,7 @@ type ComplexityRoot struct {
 		MetricsLatencyMs           func(childComplexity int) int
 		MetricsReasoningDurationMs func(childComplexity int) int
 		ModelID                    func(childComplexity int) int
+		Payloads                   func(childComplexity int) int
 		Project                    func(childComplexity int) int
 		ProjectID                  func(childComplexity int) int
 		ReasoningEffort            func(childComplexity int) int
@@ -1915,6 +1928,7 @@ type ComplexityRoot struct {
 		MetricsReasoningDurationMs func(childComplexity int) int
 		ModelID                    func(childComplexity int) int
 		PassThroughApplied         func(childComplexity int) int
+		Payloads                   func(childComplexity int) int
 		ProjectID                  func(childComplexity int) int
 		ReasoningEffort            func(childComplexity int) int
 		Request                    func(childComplexity int) int
@@ -1949,6 +1963,12 @@ type ComplexityRoot struct {
 		ItemCount    func(childComplexity int) int
 		OutputTokens func(childComplexity int) int
 		TotalTokens  func(childComplexity int) int
+	}
+
+	RequestPayloads struct {
+		RequestBody    func(childComplexity int) int
+		ResponseBody   func(childComplexity int) int
+		ResponseChunks func(childComplexity int) int
 	}
 
 	RequestStats struct {
@@ -2895,6 +2915,8 @@ type RequestResolver interface {
 	ChannelID(ctx context.Context, obj *ent.Request) (*objects.GUID, error)
 
 	Channel(ctx context.Context, obj *ent.Request) (*ent.Channel, error)
+
+	Payloads(ctx context.Context, obj *ent.Request) (*biz.RequestPayloads, error)
 }
 type RequestConnectionResolver interface {
 	RequestBodySizes(ctx context.Context, obj *ent.RequestConnection) ([]*biz.RequestBodySize, error)
@@ -2914,6 +2936,8 @@ type RequestExecutionResolver interface {
 	ResponseChunks(ctx context.Context, obj *ent.RequestExecution) ([]objects.JSONRawMessage, error)
 
 	Channel(ctx context.Context, obj *ent.RequestExecution) (*ent.Channel, error)
+
+	Payloads(ctx context.Context, obj *ent.RequestExecution) (*biz.RequestPayloads, error)
 }
 type RoleResolver interface {
 	ID(ctx context.Context, obj *ent.Role) (*objects.GUID, error)
@@ -6308,6 +6332,44 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.InitializeSystemPayload.User(childComplexity), true
+
+	case "JSONChunksPayload.data":
+		if e.complexity.JSONChunksPayload.Data == nil {
+			break
+		}
+
+		return e.complexity.JSONChunksPayload.Data(childComplexity), true
+	case "JSONChunksPayload.loadState":
+		if e.complexity.JSONChunksPayload.LoadState == nil {
+			break
+		}
+
+		return e.complexity.JSONChunksPayload.LoadState(childComplexity), true
+	case "JSONChunksPayload.storageState":
+		if e.complexity.JSONChunksPayload.StorageState == nil {
+			break
+		}
+
+		return e.complexity.JSONChunksPayload.StorageState(childComplexity), true
+
+	case "JSONPayload.data":
+		if e.complexity.JSONPayload.Data == nil {
+			break
+		}
+
+		return e.complexity.JSONPayload.Data(childComplexity), true
+	case "JSONPayload.loadState":
+		if e.complexity.JSONPayload.LoadState == nil {
+			break
+		}
+
+		return e.complexity.JSONPayload.LoadState(childComplexity), true
+	case "JSONPayload.storageState":
+		if e.complexity.JSONPayload.StorageState == nil {
+			break
+		}
+
+		return e.complexity.JSONPayload.StorageState(childComplexity), true
 
 	case "Model.associatedChannelCount":
 		if e.complexity.Model.AssociatedChannelCount == nil {
@@ -11179,6 +11241,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.Request.ModelID(childComplexity), true
+	case "Request.payloads":
+		if e.complexity.Request.Payloads == nil {
+			break
+		}
+
+		return e.complexity.Request.Payloads(childComplexity), true
 	case "Request.project":
 		if e.complexity.Request.Project == nil {
 			break
@@ -11428,6 +11496,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.RequestExecution.PassThroughApplied(childComplexity), true
+	case "RequestExecution.payloads":
+		if e.complexity.RequestExecution.Payloads == nil {
+			break
+		}
+
+		return e.complexity.RequestExecution.Payloads(childComplexity), true
 	case "RequestExecution.projectID":
 		if e.complexity.RequestExecution.ProjectID == nil {
 			break
@@ -11581,6 +11655,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.complexity.RequestMetadata.TotalTokens(childComplexity), true
+
+	case "RequestPayloads.requestBody":
+		if e.complexity.RequestPayloads.RequestBody == nil {
+			break
+		}
+
+		return e.complexity.RequestPayloads.RequestBody(childComplexity), true
+	case "RequestPayloads.responseBody":
+		if e.complexity.RequestPayloads.ResponseBody == nil {
+			break
+		}
+
+		return e.complexity.RequestPayloads.ResponseBody(childComplexity), true
+	case "RequestPayloads.responseChunks":
+		if e.complexity.RequestPayloads.ResponseChunks == nil {
+			break
+		}
+
+		return e.complexity.RequestPayloads.ResponseChunks(childComplexity), true
 
 	case "RequestStats.requestsLastWeek":
 		if e.complexity.RequestStats.RequestsLastWeek == nil {
@@ -14166,7 +14259,7 @@ func (ec *executionContext) introspectType(name string) (*introspection.Type, er
 	return introspection.WrapTypeFromDef(ec.Schema(), ec.Schema().Types[name]), nil
 }
 
-//go:embed "axonhub.graphql" "ent.graphql" "dashboard.graphql" "scopes.graphql" "me.graphql" "system.graphql" "filter.graphql" "model.graphql" "backup.graphql" "channel_probe.graphql" "prompt.graphql" "prompt_protection_rule.graphql" "price.graphql" "cost.graphql" "analytics.graphql" "plugin.graphql"
+//go:embed "axonhub.graphql" "ent.graphql" "dashboard.graphql" "scopes.graphql" "me.graphql" "system.graphql" "filter.graphql" "model.graphql" "backup.graphql" "channel_probe.graphql" "prompt.graphql" "prompt_protection_rule.graphql" "price.graphql" "cost.graphql" "analytics.graphql" "plugin.graphql" "request_payload.graphql"
 var sourcesFS embed.FS
 
 func sourceData(filename string) string {
@@ -14194,6 +14287,7 @@ var sources = []*ast.Source{
 	{Name: "cost.graphql", Input: sourceData("cost.graphql"), BuiltIn: false},
 	{Name: "analytics.graphql", Input: sourceData("analytics.graphql"), BuiltIn: false},
 	{Name: "plugin.graphql", Input: sourceData("plugin.graphql"), BuiltIn: false},
+	{Name: "request_payload.graphql", Input: sourceData("request_payload.graphql"), BuiltIn: false},
 }
 var parsedSchema = gqlparser.MustLoadSchema(sources...)
 
@@ -35397,6 +35491,180 @@ func (ec *executionContext) fieldContext_InitializeSystemPayload_token(_ context
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _JSONChunksPayload_storageState(ctx context.Context, field graphql.CollectedField, obj *biz.JSONChunksPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_JSONChunksPayload_storageState,
+		func(ctx context.Context) (any, error) {
+			return obj.StorageState, nil
+		},
+		nil,
+		ec.marshalNPayloadStorageState2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐPayloadStorageState,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_JSONChunksPayload_storageState(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "JSONChunksPayload",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type PayloadStorageState does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _JSONChunksPayload_loadState(ctx context.Context, field graphql.CollectedField, obj *biz.JSONChunksPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_JSONChunksPayload_loadState,
+		func(ctx context.Context) (any, error) {
+			return obj.LoadState, nil
+		},
+		nil,
+		ec.marshalNPayloadLoadState2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐPayloadLoadState,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_JSONChunksPayload_loadState(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "JSONChunksPayload",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type PayloadLoadState does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _JSONChunksPayload_data(ctx context.Context, field graphql.CollectedField, obj *biz.JSONChunksPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_JSONChunksPayload_data,
+		func(ctx context.Context) (any, error) {
+			return obj.Data, nil
+		},
+		nil,
+		ec.marshalNJSONRawMessage2ᚕgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋobjectsᚐJSONRawMessageᚄ,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_JSONChunksPayload_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "JSONChunksPayload",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type JSONRawMessage does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _JSONPayload_storageState(ctx context.Context, field graphql.CollectedField, obj *biz.JSONPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_JSONPayload_storageState,
+		func(ctx context.Context) (any, error) {
+			return obj.StorageState, nil
+		},
+		nil,
+		ec.marshalNPayloadStorageState2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐPayloadStorageState,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_JSONPayload_storageState(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "JSONPayload",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type PayloadStorageState does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _JSONPayload_loadState(ctx context.Context, field graphql.CollectedField, obj *biz.JSONPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_JSONPayload_loadState,
+		func(ctx context.Context) (any, error) {
+			return obj.LoadState, nil
+		},
+		nil,
+		ec.marshalNPayloadLoadState2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐPayloadLoadState,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_JSONPayload_loadState(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "JSONPayload",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type PayloadLoadState does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _JSONPayload_data(ctx context.Context, field graphql.CollectedField, obj *biz.JSONPayload) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_JSONPayload_data,
+		func(ctx context.Context) (any, error) {
+			return obj.Data, nil
+		},
+		nil,
+		ec.marshalOJSONRawMessage2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋobjectsᚐJSONRawMessage,
+		true,
+		false,
+	)
+}
+
+func (ec *executionContext) fieldContext_JSONPayload_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "JSONPayload",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type JSONRawMessage does not have child fields")
 		},
 	}
 	return fc, nil
@@ -60614,6 +60882,43 @@ func (ec *executionContext) fieldContext_Request_usageLogs(ctx context.Context, 
 	return fc, nil
 }
 
+func (ec *executionContext) _Request_payloads(ctx context.Context, field graphql.CollectedField, obj *ent.Request) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_Request_payloads,
+		func(ctx context.Context) (any, error) {
+			return ec.resolvers.Request().Payloads(ctx, obj)
+		},
+		nil,
+		ec.marshalNRequestPayloads2ᚖgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐRequestPayloads,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_Request_payloads(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Request",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "requestBody":
+				return ec.fieldContext_RequestPayloads_requestBody(ctx, field)
+			case "responseBody":
+				return ec.fieldContext_RequestPayloads_responseBody(ctx, field)
+			case "responseChunks":
+				return ec.fieldContext_RequestPayloads_responseChunks(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RequestPayloads", field.Name)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _RequestBodySize_requestID(ctx context.Context, field graphql.CollectedField, obj *biz.RequestBodySize) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -60906,6 +61211,8 @@ func (ec *executionContext) fieldContext_RequestEdge_node(_ context.Context, fie
 				return ec.fieldContext_Request_channel(ctx, field)
 			case "usageLogs":
 				return ec.fieldContext_Request_usageLogs(ctx, field)
+			case "payloads":
+				return ec.fieldContext_Request_payloads(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Request", field.Name)
 		},
@@ -61850,6 +62157,8 @@ func (ec *executionContext) fieldContext_RequestExecution_request(_ context.Cont
 				return ec.fieldContext_Request_channel(ctx, field)
 			case "usageLogs":
 				return ec.fieldContext_Request_usageLogs(ctx, field)
+			case "payloads":
+				return ec.fieldContext_Request_payloads(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Request", field.Name)
 		},
@@ -62000,6 +62309,43 @@ func (ec *executionContext) fieldContext_RequestExecution_dataStorage(_ context.
 				return ec.fieldContext_DataStorage_executions(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type DataStorage", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RequestExecution_payloads(ctx context.Context, field graphql.CollectedField, obj *ent.RequestExecution) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_RequestExecution_payloads,
+		func(ctx context.Context) (any, error) {
+			return ec.resolvers.RequestExecution().Payloads(ctx, obj)
+		},
+		nil,
+		ec.marshalNRequestPayloads2ᚖgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐRequestPayloads,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_RequestExecution_payloads(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RequestExecution",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "requestBody":
+				return ec.fieldContext_RequestPayloads_requestBody(ctx, field)
+			case "responseBody":
+				return ec.fieldContext_RequestPayloads_responseBody(ctx, field)
+			case "responseChunks":
+				return ec.fieldContext_RequestPayloads_responseChunks(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type RequestPayloads", field.Name)
 		},
 	}
 	return fc, nil
@@ -62194,6 +62540,8 @@ func (ec *executionContext) fieldContext_RequestExecutionEdge_node(_ context.Con
 				return ec.fieldContext_RequestExecution_channel(ctx, field)
 			case "dataStorage":
 				return ec.fieldContext_RequestExecution_dataStorage(ctx, field)
+			case "payloads":
+				return ec.fieldContext_RequestExecution_payloads(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type RequestExecution", field.Name)
 		},
@@ -62370,6 +62718,117 @@ func (ec *executionContext) fieldContext_RequestMetadata_cachedTokens(_ context.
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Int does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RequestPayloads_requestBody(ctx context.Context, field graphql.CollectedField, obj *biz.RequestPayloads) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_RequestPayloads_requestBody,
+		func(ctx context.Context) (any, error) {
+			return obj.RequestBody, nil
+		},
+		nil,
+		ec.marshalNJSONPayload2ᚖgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐJSONPayload,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_RequestPayloads_requestBody(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RequestPayloads",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "storageState":
+				return ec.fieldContext_JSONPayload_storageState(ctx, field)
+			case "loadState":
+				return ec.fieldContext_JSONPayload_loadState(ctx, field)
+			case "data":
+				return ec.fieldContext_JSONPayload_data(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type JSONPayload", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RequestPayloads_responseBody(ctx context.Context, field graphql.CollectedField, obj *biz.RequestPayloads) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_RequestPayloads_responseBody,
+		func(ctx context.Context) (any, error) {
+			return obj.ResponseBody, nil
+		},
+		nil,
+		ec.marshalNJSONPayload2ᚖgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐJSONPayload,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_RequestPayloads_responseBody(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RequestPayloads",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "storageState":
+				return ec.fieldContext_JSONPayload_storageState(ctx, field)
+			case "loadState":
+				return ec.fieldContext_JSONPayload_loadState(ctx, field)
+			case "data":
+				return ec.fieldContext_JSONPayload_data(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type JSONPayload", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _RequestPayloads_responseChunks(ctx context.Context, field graphql.CollectedField, obj *biz.RequestPayloads) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		ec.fieldContext_RequestPayloads_responseChunks,
+		func(ctx context.Context) (any, error) {
+			return obj.ResponseChunks, nil
+		},
+		nil,
+		ec.marshalNJSONChunksPayload2ᚖgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐJSONChunksPayload,
+		true,
+		true,
+	)
+}
+
+func (ec *executionContext) fieldContext_RequestPayloads_responseChunks(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "RequestPayloads",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "storageState":
+				return ec.fieldContext_JSONChunksPayload_storageState(ctx, field)
+			case "loadState":
+				return ec.fieldContext_JSONChunksPayload_loadState(ctx, field)
+			case "data":
+				return ec.fieldContext_JSONChunksPayload_data(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type JSONChunksPayload", field.Name)
 		},
 	}
 	return fc, nil
@@ -70521,6 +70980,8 @@ func (ec *executionContext) fieldContext_UsageLog_request(_ context.Context, fie
 				return ec.fieldContext_Request_channel(ctx, field)
 			case "usageLogs":
 				return ec.fieldContext_Request_usageLogs(ctx, field)
+			case "payloads":
+				return ec.fieldContext_Request_payloads(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type Request", field.Name)
 		},
@@ -110677,6 +111138,101 @@ func (ec *executionContext) _InitializeSystemPayload(ctx context.Context, sel as
 	return out
 }
 
+var jSONChunksPayloadImplementors = []string{"JSONChunksPayload"}
+
+func (ec *executionContext) _JSONChunksPayload(ctx context.Context, sel ast.SelectionSet, obj *biz.JSONChunksPayload) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, jSONChunksPayloadImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("JSONChunksPayload")
+		case "storageState":
+			out.Values[i] = ec._JSONChunksPayload_storageState(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "loadState":
+			out.Values[i] = ec._JSONChunksPayload_loadState(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "data":
+			out.Values[i] = ec._JSONChunksPayload_data(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var jSONPayloadImplementors = []string{"JSONPayload"}
+
+func (ec *executionContext) _JSONPayload(ctx context.Context, sel ast.SelectionSet, obj *biz.JSONPayload) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, jSONPayloadImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("JSONPayload")
+		case "storageState":
+			out.Values[i] = ec._JSONPayload_storageState(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "loadState":
+			out.Values[i] = ec._JSONPayload_loadState(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "data":
+			out.Values[i] = ec._JSONPayload_data(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var modelImplementors = []string{"Model", "Node"}
 
 func (ec *executionContext) _Model(ctx context.Context, sel ast.SelectionSet, obj *ent.Model) graphql.Marshaler {
@@ -119766,6 +120322,42 @@ func (ec *executionContext) _Request(ctx context.Context, sel ast.SelectionSet, 
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "payloads":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Request_payloads(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -120431,6 +121023,42 @@ func (ec *executionContext) _RequestExecution(ctx context.Context, sel ast.Selec
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+		case "payloads":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._RequestExecution_payloads(ctx, field, obj)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			if field.Deferrable != nil {
+				dfs, ok := deferred[field.Deferrable.Label]
+				di := 0
+				if ok {
+					dfs.AddField(field)
+					di = len(dfs.Values) - 1
+				} else {
+					dfs = graphql.NewFieldSet([]graphql.CollectedField{field})
+					deferred[field.Deferrable.Label] = dfs
+				}
+				dfs.Concurrently(di, func(ctx context.Context) graphql.Marshaler {
+					return innerFunc(ctx, dfs)
+				})
+
+				// don't run the out.Concurrently() call below
+				out.Values[i] = graphql.Null
+				continue
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -120562,6 +121190,55 @@ func (ec *executionContext) _RequestMetadata(ctx context.Context, sel ast.Select
 			out.Values[i] = ec._RequestMetadata_totalTokens(ctx, field, obj)
 		case "cachedTokens":
 			out.Values[i] = ec._RequestMetadata_cachedTokens(ctx, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var requestPayloadsImplementors = []string{"RequestPayloads"}
+
+func (ec *executionContext) _RequestPayloads(ctx context.Context, sel ast.SelectionSet, obj *biz.RequestPayloads) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, requestPayloadsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("RequestPayloads")
+		case "requestBody":
+			out.Values[i] = ec._RequestPayloads_requestBody(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "responseBody":
+			out.Values[i] = ec._RequestPayloads_responseBody(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "responseChunks":
+			out.Values[i] = ec._RequestPayloads_responseChunks(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -130075,6 +130752,26 @@ func (ec *executionContext) marshalNInt2int64(ctx context.Context, sel ast.Selec
 	return res
 }
 
+func (ec *executionContext) marshalNJSONChunksPayload2ᚖgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐJSONChunksPayload(ctx context.Context, sel ast.SelectionSet, v *biz.JSONChunksPayload) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._JSONChunksPayload(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNJSONPayload2ᚖgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐJSONPayload(ctx context.Context, sel ast.SelectionSet, v *biz.JSONPayload) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._JSONPayload(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNJSONRawMessage2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋobjectsᚐJSONRawMessage(ctx context.Context, v any) (objects.JSONRawMessage, error) {
 	var res objects.JSONRawMessage
 	err := res.UnmarshalGQL(v)
@@ -130089,6 +130786,36 @@ func (ec *executionContext) marshalNJSONRawMessage2githubᚗcomᚋloopljᚋaxonh
 		return graphql.Null
 	}
 	return v
+}
+
+func (ec *executionContext) unmarshalNJSONRawMessage2ᚕgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋobjectsᚐJSONRawMessageᚄ(ctx context.Context, v any) ([]objects.JSONRawMessage, error) {
+	var vSlice []any
+	vSlice = graphql.CoerceList(v)
+	var err error
+	res := make([]objects.JSONRawMessage, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNJSONRawMessage2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋobjectsᚐJSONRawMessage(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalNJSONRawMessage2ᚕgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋobjectsᚐJSONRawMessageᚄ(ctx context.Context, sel ast.SelectionSet, v []objects.JSONRawMessage) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNJSONRawMessage2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋobjectsᚐJSONRawMessage(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalNJSONRawMessageInput2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋobjectsᚐJSONRawMessage(ctx context.Context, v any) (objects.JSONRawMessage, error) {
@@ -131002,6 +131729,40 @@ func (ec *executionContext) marshalNPassThroughSettings2ᚖgithubᚗcomᚋlooplj
 		return graphql.Null
 	}
 	return ec._PassThroughSettings(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNPayloadLoadState2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐPayloadLoadState(ctx context.Context, v any) (biz.PayloadLoadState, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := biz.PayloadLoadState(tmp)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNPayloadLoadState2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐPayloadLoadState(ctx context.Context, sel ast.SelectionSet, v biz.PayloadLoadState) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(string(v))
+	if res == graphql.Null {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+	}
+	return res
+}
+
+func (ec *executionContext) unmarshalNPayloadStorageState2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐPayloadStorageState(ctx context.Context, v any) (biz.PayloadStorageState, error) {
+	tmp, err := graphql.UnmarshalString(v)
+	res := biz.PayloadStorageState(tmp)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNPayloadStorageState2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐPayloadStorageState(ctx context.Context, sel ast.SelectionSet, v biz.PayloadStorageState) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(string(v))
+	if res == graphql.Null {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+	}
+	return res
 }
 
 func (ec *executionContext) marshalNPlugin2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋpluginᚐInstalledPlugin(ctx context.Context, sel ast.SelectionSet, v plugin.InstalledPlugin) graphql.Marshaler {
@@ -132591,6 +133352,20 @@ func (ec *executionContext) marshalNRequestOrderField2ᚖgithubᚗcomᚋlooplj�
 		return graphql.Null
 	}
 	return v
+}
+
+func (ec *executionContext) marshalNRequestPayloads2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐRequestPayloads(ctx context.Context, sel ast.SelectionSet, v biz.RequestPayloads) graphql.Marshaler {
+	return ec._RequestPayloads(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNRequestPayloads2ᚖgithubᚗcomᚋloopljᚋaxonhubᚋinternalᚋserverᚋbizᚐRequestPayloads(ctx context.Context, sel ast.SelectionSet, v *biz.RequestPayloads) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._RequestPayloads(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNRequestSource2githubᚗcomᚋloopljᚋaxonhubᚋinternalᚋentᚋrequestᚐSource(ctx context.Context, v any) (request.Source, error) {

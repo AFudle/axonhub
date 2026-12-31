@@ -94,21 +94,24 @@ func TestTerminalUpdatesIncludeChunks(t *testing.T) {
 					require.Error(t, loadErr, "external chunks must be rolled back")
 					return
 				}
-				if mode == "storage_failure" {
-					require.ErrorContains(t, err, "failed to save chunks")
-				} else {
-					require.NoError(t, err)
-				}
+				require.NoError(t, err)
 				var stored []objects.JSONRawMessage
 				var status string
+				var chunksState string
 				if isExecution {
 					row := client.RequestExecution.GetX(ctx, execution.ID)
 					stored = row.ResponseChunks
 					status = string(row.Status)
+					if row.ResponseChunksStorageState != nil {
+						chunksState = string(*row.ResponseChunksStorageState)
+					}
 				} else {
 					row := client.Request.GetX(ctx, req.ID)
 					stored = row.ResponseChunks
 					status = string(row.Status)
+					if row.ResponseChunksStorageState != nil {
+						chunksState = string(*row.ResponseChunksStorageState)
+					}
 				}
 				expectedStatus := "completed"
 				if writer == "request_error" || writer == "execution_error" {
@@ -116,13 +119,19 @@ func TestTerminalUpdatesIncludeChunks(t *testing.T) {
 				}
 				require.Equal(t, expectedStatus, status, "a chunk write failure must not prevent finalization")
 				switch mode {
-				case "disabled", "storage_failure":
+				case "disabled":
 					require.Empty(t, stored)
+					require.Equal(t, "not_stored", chunksState)
+				case "storage_failure":
+					require.Empty(t, stored)
+					require.Equal(t, "write_failed", chunksState)
 				case "database":
 					require.Len(t, stored, 1)
+					require.Equal(t, "database", chunksState)
 					require.JSONEq(t, `{"event":"message","data":{"delta":"hello"}}`, string(stored[0]))
 				case "external":
 					require.Equal(t, ExternalResponseChunksMarker, stored)
+					require.Equal(t, "external", chunksState)
 					payload, err := storage.LoadData(ctx, ds, key)
 					require.NoError(t, err)
 					require.JSONEq(t, `[{"event":"message","data":{"delta":"hello"}}]`, string(payload))

@@ -1,0 +1,49 @@
+enum PayloadStorageState {
+  DATABASE
+  EXTERNAL_PENDING
+  EXTERNAL
+  WRITE_FAILED
+  NOT_STORED
+  CLEARED
+  UNKNOWN
+}
+
+enum PayloadLoadState {
+  LOADED
+  EMPTY
+  PENDING
+  NOT_STORED
+  WRITE_FAILED
+  CLEARED
+  NOT_FOUND
+  STORAGE_UNAVAILABLE
+  READ_FAILED
+  INVALID_DATA
+  UNKNOWN
+}
+
+type JSONPayload {
+  storageState: PayloadStorageState!
+  loadState: PayloadLoadState!
+  data: JSONRawMessage
+}
+
+type JSONChunksPayload {
+  storageState: PayloadStorageState!
+  loadState: PayloadLoadState!
+  data: [JSONRawMessage!]!
+}
+
+type RequestPayloads {
+  requestBody: JSONPayload!
+  responseBody: JSONPayload!
+  responseChunks: JSONChunksPayload!
+}
+
+extend type Request {
+  payloads: RequestPayloads! @goField(forceResolver: true)
+}
+
+extend type RequestExecution {
+  payloads: RequestPayloads! @goField(forceResolver: true)
+}

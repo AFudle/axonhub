@@ -640,7 +640,7 @@ func (r *requestResolver) DataStorageID(ctx context.Context, obj *ent.Request) (
 func (r *requestResolver) RequestBody(ctx context.Context, obj *ent.Request) (objects.JSONRawMessage, error) {
 	// Field collection omits hidden storage metadata, so read it under the caller's permission.
 	metadata, err := r.client.Request.Query().Where(request.IDEQ(obj.ID)).
-		Select(request.FieldProjectID, request.FieldDataStorageID, request.FieldRequestBodyChunked, request.FieldRequestBody).Only(ctx)
+		Select(request.FieldProjectID, request.FieldDataStorageID, request.FieldRequestBodyChunked, request.FieldRequestBody, request.FieldRequestBodyStorageState).Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load request body metadata: %w", err)
 	}
@@ -775,7 +775,7 @@ func (r *requestExecutionResolver) ChannelAPIKeySuffix(ctx context.Context, obj 
 // RequestBody is the resolver for the requestBody field.
 func (r *requestExecutionResolver) RequestBody(ctx context.Context, obj *ent.RequestExecution) (objects.JSONRawMessage, error) {
 	metadata, err := r.client.RequestExecution.Query().Where(requestexecution.IDEQ(obj.ID)).
-		Select(requestexecution.FieldProjectID, requestexecution.FieldRequestID, requestexecution.FieldDataStorageID, requestexecution.FieldRequestBodyChunked, requestexecution.FieldRequestBody).Only(ctx)
+		Select(requestexecution.FieldProjectID, requestexecution.FieldRequestID, requestexecution.FieldDataStorageID, requestexecution.FieldRequestBodyChunked, requestexecution.FieldRequestBody, requestexecution.FieldRequestBodyStorageState).Only(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load execution request body metadata: %w", err)
 	}

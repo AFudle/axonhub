@@ -65,11 +65,15 @@ func TestExternalResponseChunksPreservePayload(t *testing.T) {
 		expected, err := json.Marshal([]objects.JSONRawMessage{raw})
 		require.NoError(t, err)
 
-		markers, key, err := svc.prepareResponseChunks(ctx, ds, "/storage-boundary/chunks.json", []*httpclient.StreamEvent{chunk})
-		require.NoError(t, err)
-		require.Equal(t, ExternalResponseChunksMarker, markers)
+		prepared := svc.prepareResponseChunks(ctx, ds, "/storage-boundary/chunks.json", []*httpclient.StreamEvent{chunk}, payloadLogMeta{
+			payloadType:   "response_chunks",
+			dataStorageID: ds.ID,
+		})
+		require.NotNil(t, prepared.StorageState)
+		require.Equal(t, PayloadStorageStateExternal, *prepared.StorageState)
+		require.Equal(t, ExternalResponseChunksMarker, prepared.Data)
 
-		got, err := svc.DataStorageService.LoadData(ctx, ds, key)
+		got, err := svc.DataStorageService.LoadData(ctx, ds, prepared.ExternalKey)
 		require.NoError(t, err)
 		require.Equal(t, before, chunk.Data, "source chunk must stay immutable")
 		require.Equal(t, expected, got, "external chunk payload must keep the marshaled bytes")

@@ -131,16 +131,24 @@ func TestTerminalWriteSurvivesChunkUploadDeadline(t *testing.T) {
 					require.Equal(t, store.uploaded, store.deleted, "uploaded chunks must be rolled back using a live context")
 					expectedStatus = "processing"
 				} else {
-					require.ErrorIs(t, err, context.DeadlineExceeded, "report the upload failure even though status was saved")
+					require.NoError(t, err, "external chunk write failure is recorded via storage state without failing terminal persistence")
 				}
 				if strings.HasPrefix(writer, "execution") {
 					row := client.RequestExecution.GetX(ctx, execution.ID)
 					require.Equal(t, expectedStatus, string(row.Status))
 					require.Empty(t, row.ResponseChunks)
+					if !store.lateSuccess {
+						require.NotNil(t, row.ResponseChunksStorageState)
+						require.Equal(t, requestexecution.ResponseChunksStorageStateWriteFailed, *row.ResponseChunksStorageState)
+					}
 				} else {
 					row := client.Request.GetX(ctx, req.ID)
 					require.Equal(t, expectedStatus, string(row.Status))
 					require.Empty(t, row.ResponseChunks)
+					if !store.lateSuccess {
+						require.NotNil(t, row.ResponseChunksStorageState)
+						require.Equal(t, request.ResponseChunksStorageStateWriteFailed, *row.ResponseChunksStorageState)
+					}
 				}
 			})
 		}

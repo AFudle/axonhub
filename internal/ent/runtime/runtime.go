@@ -1024,23 +1024,23 @@ func init() {
 	// request.DefaultRequestBodyChunked holds the default value on creation for the request_body_chunked field.
 	request.DefaultRequestBodyChunked = requestDescRequestBodyChunked.Default.(bool)
 	// requestDescExternalID is the schema descriptor for external_id field.
-	requestDescExternalID := requestFields[16].Descriptor()
+	requestDescExternalID := requestFields[19].Descriptor()
 	// request.ExternalIDValidator is a validator for the "external_id" field. It is called by the builders before save.
 	request.ExternalIDValidator = requestDescExternalID.Validators[0].(func(string) error)
 	// requestDescStream is the schema descriptor for stream field.
-	requestDescStream := requestFields[18].Descriptor()
+	requestDescStream := requestFields[21].Descriptor()
 	// request.DefaultStream holds the default value on creation for the stream field.
 	request.DefaultStream = requestDescStream.Default.(bool)
 	// requestDescClientIP is the schema descriptor for client_ip field.
-	requestDescClientIP := requestFields[19].Descriptor()
+	requestDescClientIP := requestFields[22].Descriptor()
 	// request.DefaultClientIP holds the default value on creation for the client_ip field.
 	request.DefaultClientIP = requestDescClientIP.Default.(string)
 	// requestDescUserAgent is the schema descriptor for user_agent field.
-	requestDescUserAgent := requestFields[20].Descriptor()
+	requestDescUserAgent := requestFields[23].Descriptor()
 	// request.DefaultUserAgent holds the default value on creation for the user_agent field.
 	request.DefaultUserAgent = requestDescUserAgent.Default.(string)
 	// requestDescContentSaved is the schema descriptor for content_saved field.
-	requestDescContentSaved := requestFields[24].Descriptor()
+	requestDescContentSaved := requestFields[27].Descriptor()
 	// request.DefaultContentSaved holds the default value on creation for the content_saved field.
 	request.DefaultContentSaved = requestDescContentSaved.Default.(bool)
 	requestbodychunk.Policy = privacy.NewPolicies(schema.RequestBodyChunk{})
@@ -1140,11 +1140,11 @@ func init() {
 	// requestexecution.DefaultRequestBodyChunked holds the default value on creation for the request_body_chunked field.
 	requestexecution.DefaultRequestBodyChunked = requestexecutionDescRequestBodyChunked.Default.(bool)
 	// requestexecutionDescStream is the schema descriptor for stream field.
-	requestexecutionDescStream := requestexecutionFields[19].Descriptor()
+	requestexecutionDescStream := requestexecutionFields[22].Descriptor()
 	// requestexecution.DefaultStream holds the default value on creation for the stream field.
 	requestexecution.DefaultStream = requestexecutionDescStream.Default.(bool)
 	// requestexecutionDescPassThroughApplied is the schema descriptor for pass_through_applied field.
-	requestexecutionDescPassThroughApplied := requestexecutionFields[25].Descriptor()
+	requestexecutionDescPassThroughApplied := requestexecutionFields[28].Descriptor()
 	// requestexecution.DefaultPassThroughApplied holds the default value on creation for the pass_through_applied field.
 	requestexecution.DefaultPassThroughApplied = requestexecutionDescPassThroughApplied.Default.(bool)
 	roleMixin := schema.Role{}.Mixin()

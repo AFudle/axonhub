@@ -46,12 +46,18 @@ const (
 	FieldRequestBody = "request_body"
 	// FieldRequestBodyChunked holds the string denoting the request_body_chunked field in the database.
 	FieldRequestBodyChunked = "request_body_chunked"
+	// FieldRequestBodyStorageState holds the string denoting the request_body_storage_state field in the database.
+	FieldRequestBodyStorageState = "request_body_storage_state"
 	// FieldResponseHeaders holds the string denoting the response_headers field in the database.
 	FieldResponseHeaders = "response_headers"
 	// FieldResponseBody holds the string denoting the response_body field in the database.
 	FieldResponseBody = "response_body"
+	// FieldResponseBodyStorageState holds the string denoting the response_body_storage_state field in the database.
+	FieldResponseBodyStorageState = "response_body_storage_state"
 	// FieldResponseChunks holds the string denoting the response_chunks field in the database.
 	FieldResponseChunks = "response_chunks"
+	// FieldResponseChunksStorageState holds the string denoting the response_chunks_storage_state field in the database.
+	FieldResponseChunksStorageState = "response_chunks_storage_state"
 	// FieldChannelID holds the string denoting the channel_id field in the database.
 	FieldChannelID = "channel_id"
 	// FieldExternalID holds the string denoting the external_id field in the database.
@@ -171,9 +177,12 @@ var Columns = []string{
 	FieldRequestHeaders,
 	FieldRequestBody,
 	FieldRequestBodyChunked,
+	FieldRequestBodyStorageState,
 	FieldResponseHeaders,
 	FieldResponseBody,
+	FieldResponseBodyStorageState,
 	FieldResponseChunks,
+	FieldResponseChunksStorageState,
 	FieldChannelID,
 	FieldExternalID,
 	FieldStatus,
@@ -255,6 +264,87 @@ func SourceValidator(s Source) error {
 		return nil
 	default:
 		return fmt.Errorf("request: invalid enum value for source field: %q", s)
+	}
+}
+
+// RequestBodyStorageState defines the type for the "request_body_storage_state" enum field.
+type RequestBodyStorageState string
+
+// RequestBodyStorageState values.
+const (
+	RequestBodyStorageStateDatabase        RequestBodyStorageState = "database"
+	RequestBodyStorageStateExternalPending RequestBodyStorageState = "external_pending"
+	RequestBodyStorageStateExternal        RequestBodyStorageState = "external"
+	RequestBodyStorageStateWriteFailed     RequestBodyStorageState = "write_failed"
+	RequestBodyStorageStateNotStored       RequestBodyStorageState = "not_stored"
+	RequestBodyStorageStateCleared         RequestBodyStorageState = "cleared"
+)
+
+func (rbss RequestBodyStorageState) String() string {
+	return string(rbss)
+}
+
+// RequestBodyStorageStateValidator is a validator for the "request_body_storage_state" field enum values. It is called by the builders before save.
+func RequestBodyStorageStateValidator(rbss RequestBodyStorageState) error {
+	switch rbss {
+	case RequestBodyStorageStateDatabase, RequestBodyStorageStateExternalPending, RequestBodyStorageStateExternal, RequestBodyStorageStateWriteFailed, RequestBodyStorageStateNotStored, RequestBodyStorageStateCleared:
+		return nil
+	default:
+		return fmt.Errorf("request: invalid enum value for request_body_storage_state field: %q", rbss)
+	}
+}
+
+// ResponseBodyStorageState defines the type for the "response_body_storage_state" enum field.
+type ResponseBodyStorageState string
+
+// ResponseBodyStorageState values.
+const (
+	ResponseBodyStorageStateDatabase        ResponseBodyStorageState = "database"
+	ResponseBodyStorageStateExternalPending ResponseBodyStorageState = "external_pending"
+	ResponseBodyStorageStateExternal        ResponseBodyStorageState = "external"
+	ResponseBodyStorageStateWriteFailed     ResponseBodyStorageState = "write_failed"
+	ResponseBodyStorageStateNotStored       ResponseBodyStorageState = "not_stored"
+	ResponseBodyStorageStateCleared         ResponseBodyStorageState = "cleared"
+)
+
+func (rbss ResponseBodyStorageState) String() string {
+	return string(rbss)
+}
+
+// ResponseBodyStorageStateValidator is a validator for the "response_body_storage_state" field enum values. It is called by the builders before save.
+func ResponseBodyStorageStateValidator(rbss ResponseBodyStorageState) error {
+	switch rbss {
+	case ResponseBodyStorageStateDatabase, ResponseBodyStorageStateExternalPending, ResponseBodyStorageStateExternal, ResponseBodyStorageStateWriteFailed, ResponseBodyStorageStateNotStored, ResponseBodyStorageStateCleared:
+		return nil
+	default:
+		return fmt.Errorf("request: invalid enum value for response_body_storage_state field: %q", rbss)
+	}
+}
+
+// ResponseChunksStorageState defines the type for the "response_chunks_storage_state" enum field.
+type ResponseChunksStorageState string
+
+// ResponseChunksStorageState values.
+const (
+	ResponseChunksStorageStateDatabase        ResponseChunksStorageState = "database"
+	ResponseChunksStorageStateExternalPending ResponseChunksStorageState = "external_pending"
+	ResponseChunksStorageStateExternal        ResponseChunksStorageState = "external"
+	ResponseChunksStorageStateWriteFailed     ResponseChunksStorageState = "write_failed"
+	ResponseChunksStorageStateNotStored       ResponseChunksStorageState = "not_stored"
+	ResponseChunksStorageStateCleared         ResponseChunksStorageState = "cleared"
+)
+
+func (rcss ResponseChunksStorageState) String() string {
+	return string(rcss)
+}
+
+// ResponseChunksStorageStateValidator is a validator for the "response_chunks_storage_state" field enum values. It is called by the builders before save.
+func ResponseChunksStorageStateValidator(rcss ResponseChunksStorageState) error {
+	switch rcss {
+	case ResponseChunksStorageStateDatabase, ResponseChunksStorageStateExternalPending, ResponseChunksStorageStateExternal, ResponseChunksStorageStateWriteFailed, ResponseChunksStorageStateNotStored, ResponseChunksStorageStateCleared:
+		return nil
+	default:
+		return fmt.Errorf("request: invalid enum value for response_chunks_storage_state field: %q", rcss)
 	}
 }
 
@@ -350,6 +440,21 @@ func ByFormat(opts ...sql.OrderTermOption) OrderOption {
 // ByRequestBodyChunked orders the results by the request_body_chunked field.
 func ByRequestBodyChunked(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequestBodyChunked, opts...).ToFunc()
+}
+
+// ByRequestBodyStorageState orders the results by the request_body_storage_state field.
+func ByRequestBodyStorageState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRequestBodyStorageState, opts...).ToFunc()
+}
+
+// ByResponseBodyStorageState orders the results by the response_body_storage_state field.
+func ByResponseBodyStorageState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldResponseBodyStorageState, opts...).ToFunc()
+}
+
+// ByResponseChunksStorageState orders the results by the response_chunks_storage_state field.
+func ByResponseChunksStorageState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldResponseChunksStorageState, opts...).ToFunc()
 }
 
 // ByChannelID orders the results by the channel_id field.
@@ -564,6 +669,60 @@ func (e *Source) UnmarshalGQL(val interface{}) error {
 	*e = Source(str)
 	if err := SourceValidator(*e); err != nil {
 		return fmt.Errorf("%s is not a valid Source", str)
+	}
+	return nil
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (e RequestBodyStorageState) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(e.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (e *RequestBodyStorageState) UnmarshalGQL(val interface{}) error {
+	str, ok := val.(string)
+	if !ok {
+		return fmt.Errorf("enum %T must be a string", val)
+	}
+	*e = RequestBodyStorageState(str)
+	if err := RequestBodyStorageStateValidator(*e); err != nil {
+		return fmt.Errorf("%s is not a valid RequestBodyStorageState", str)
+	}
+	return nil
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (e ResponseBodyStorageState) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(e.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (e *ResponseBodyStorageState) UnmarshalGQL(val interface{}) error {
+	str, ok := val.(string)
+	if !ok {
+		return fmt.Errorf("enum %T must be a string", val)
+	}
+	*e = ResponseBodyStorageState(str)
+	if err := ResponseBodyStorageStateValidator(*e); err != nil {
+		return fmt.Errorf("%s is not a valid ResponseBodyStorageState", str)
+	}
+	return nil
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (e ResponseChunksStorageState) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(e.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (e *ResponseChunksStorageState) UnmarshalGQL(val interface{}) error {
+	str, ok := val.(string)
+	if !ok {
+		return fmt.Errorf("enum %T must be a string", val)
+	}
+	*e = ResponseChunksStorageState(str)
+	if err := ResponseChunksStorageStateValidator(*e); err != nil {
+		return fmt.Errorf("%s is not a valid ResponseChunksStorageState", str)
 	}
 	return nil
 }

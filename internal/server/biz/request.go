@@ -515,14 +515,21 @@ func (s *RequestService) CreateRequest(
 			mut = mut.SetReasoningEffort(llmRequest.ReasoningEffort)
 		}
 
-		if useExternalStorage {
+		if !storeRequestBody {
+			mut = mut.SetRequestBody(sanitizeJSONForStorage(requestBodyBytes)).
+				SetRequestBodyStorageState(request.RequestBodyStorageStateNotStored)
+		} else if useExternalStorage {
 			// Set empty JSON for database, actual data will be in external storage
-			mut = mut.SetRequestBody([]byte("{}"))
+			mut = mut.SetRequestBody([]byte("{}")).
+				SetRequestBodyStorageState(request.RequestBodyStorageStateExternalPending)
 		} else if chunked != nil {
-			mut = mut.SetRequestBody(chunked.Manifest).SetRequestBodyChunked(true)
+			mut = mut.SetRequestBody(chunked.Manifest).
+				SetRequestBodyChunked(true).
+				SetRequestBodyStorageState(request.RequestBodyStorageStateDatabase)
 		} else {
 			// Store in database
-			mut = mut.SetRequestBody(sanitizeJSONForStorage(requestBodyBytes))
+			mut = mut.SetRequestBody(sanitizeJSONForStorage(requestBodyBytes)).
+				SetRequestBodyStorageState(request.RequestBodyStorageStateDatabase)
 		}
 
 		if dataStorage != nil {
@@ -583,11 +590,29 @@ func (s *RequestService) CreateRequest(
 	// Save request body to external storage if needed
 	if useExternalStorage {
 		key := GenerateRequestBodyKey(projectID, req.ID)
+		nextState := request.RequestBodyStorageStateExternal
 
-		err := s.DataStorageService.SaveData(ctx, dataStorage, key, requestBodyBytes)
-		if err != nil {
-			log.Error(ctx, "Failed to save request body to external storage", log.Cause(err))
+		if err := s.DataStorageService.SaveData(ctx, dataStorage, key, requestBodyBytes); err != nil {
+			logPayloadStorageFailure(ctx, "Failed to save request body to external storage", payloadLogMeta{
+				payloadType:   "request_body",
+				requestID:     req.ID,
+				dataStorageID: dataStorage.ID,
+			}, err)
 			// Continue anyway, don't fail the request creation
+			nextState = request.RequestBodyStorageStateWriteFailed
+		}
+
+		stateCtx, cancel := xcontext.DetachWithTimeout(ctx, 5*time.Second)
+		defer cancel()
+
+		if stateErr := s.saveRequestUpdate(stateCtx, req.ID, s.entFromContext(stateCtx).Request.Update().SetRequestBodyStorageState(nextState)); stateErr != nil {
+			log.Error(ctx, "Failed to update request body storage state",
+				log.Cause(stateErr),
+				log.Int("request_id", req.ID),
+				log.String("target_state", string(nextState)),
+			)
+		} else {
+			req.RequestBodyStorageState = &nextState
 		}
 	}
 
@@ -695,6 +720,13 @@ func (s *RequestService) CreateRequestExecution(
 			SetStream(request.Stream).
 			SetRequestHeaders(requestHeadersBytes).
 			SetPassThroughApplied(passThroughApplied)
+		if !storeRequestBody {
+			mut = mut.SetRequestBodyStorageState(requestexecution.RequestBodyStorageStateNotStored)
+		} else if useExternalStorage {
+			mut = mut.SetRequestBodyStorageState(requestexecution.RequestBodyStorageStateExternalPending)
+		} else {
+			mut = mut.SetRequestBodyStorageState(requestexecution.RequestBodyStorageStateDatabase)
+		}
 		if chunked != nil {
 			mut.SetRequestBody(chunked.Manifest).SetRequestBodyChunked(true)
 		}
@@ -772,11 +804,30 @@ func (s *RequestService) CreateRequestExecution(
 	// Save request body to external storage if needed
 	if useExternalStorage {
 		key := GenerateExecutionRequestBodyKey(request.ProjectID, request.ID, execution.ID)
+		nextState := requestexecution.RequestBodyStorageStateExternal
 
-		err := s.DataStorageService.SaveData(ctx, dataStorage, key, requestBodyBytes)
-		if err != nil {
-			log.Error(ctx, "Failed to save execution request body to external storage", log.Cause(err))
+		if err := s.DataStorageService.SaveData(ctx, dataStorage, key, requestBodyBytes); err != nil {
+			logPayloadStorageFailure(ctx, "Failed to save execution request body to external storage", payloadLogMeta{
+				payloadType:   "execution_request_body",
+				requestID:     request.ID,
+				executionID:   execution.ID,
+				dataStorageID: dataStorage.ID,
+			}, err)
 			// Continue anyway, don't fail the execution creation
+			nextState = requestexecution.RequestBodyStorageStateWriteFailed
+		}
+
+		stateCtx, cancel := xcontext.DetachWithTimeout(ctx, 5*time.Second)
+		defer cancel()
+
+		if stateErr := s.saveRequestExecutionUpdate(stateCtx, execution.ID, s.entFromContext(stateCtx).RequestExecution.Update().SetRequestBodyStorageState(nextState)); stateErr != nil {
+			log.Error(ctx, "Failed to update execution request body storage state",
+				log.Cause(stateErr),
+				log.Int("execution_id", execution.ID),
+				log.String("target_state", string(nextState)),
+			)
+		} else {
+			execution.RequestBodyStorageState = &nextState
 		}
 	}
 
@@ -953,7 +1004,9 @@ func (s *RequestService) UpdateRequestFinalized(
 
 	savedExternalKey := ""
 
-	if storeResponseBody {
+	if !storeResponseBody {
+		upd = upd.SetResponseBodyStorageState(request.ResponseBodyStorageStateNotStored)
+	} else {
 		responseBodyBytes, err := xjson.Marshal(responseBody)
 		if err != nil {
 			log.Error(ctx, "Failed to serialize response body", log.Cause(err))
@@ -967,21 +1020,37 @@ func (s *RequestService) UpdateRequestFinalized(
 
 			err := s.DataStorageService.SaveData(ctx, dataStorage, key, responseBodyBytes)
 			if err != nil {
-				log.Error(ctx, "Failed to save response body to external storage", log.Cause(err))
+				logPayloadStorageFailure(ctx, "Failed to save response body to external storage", payloadLogMeta{
+					payloadType:   "response_body",
+					requestID:     req.ID,
+					dataStorageID: dataStorage.ID,
+				}, err)
 				// Continue anyway
+				upd = upd.SetResponseBodyStorageState(request.ResponseBodyStorageStateWriteFailed)
 			} else {
 				savedExternalKey = key
-				upd = upd.SetResponseBody(ExternalResponseBodyMarker)
+				upd = upd.SetResponseBody(ExternalResponseBodyMarker).
+					SetResponseBodyStorageState(request.ResponseBodyStorageStateExternal)
 			}
 		} else {
 			// Store in database
-			upd = upd.SetResponseBody(sanitizeJSONForStorage(responseBodyBytes))
+			upd = upd.SetResponseBody(sanitizeJSONForStorage(responseBodyBytes)).
+				SetResponseBodyStorageState(request.ResponseBodyStorageStateDatabase)
 		}
 	}
 
-	chunkData, chunkKey, chunkErr := s.prepareResponseChunks(ctx, dataStorage, GenerateResponseChunksKey(req.ProjectID, req.ID), chunks)
-	if chunkData != nil {
-		upd = upd.SetResponseChunks(chunkData)
+	preparedChunks := s.prepareResponseChunks(ctx, dataStorage, GenerateResponseChunksKey(req.ProjectID, req.ID), chunks, payloadLogMeta{
+		payloadType:   "response_chunks",
+		requestID:     req.ID,
+		dataStorageID: req.DataStorageID,
+	})
+	if preparedChunks.Data != nil {
+		upd = upd.SetResponseChunks(preparedChunks.Data)
+	}
+	if preparedChunks.StorageState != nil {
+		if state, ok := toRequestChunksStorageState(*preparedChunks.StorageState); ok {
+			upd = upd.SetResponseChunksStorageState(state)
+		}
 	}
 
 	// Uploads may exhaust the incoming persistence deadline. Give the terminal
@@ -992,7 +1061,7 @@ func (s *RequestService) UpdateRequestFinalized(
 	err := s.saveRequestUpdate(saveCtx, req.ID, upd)
 	if err != nil {
 		s.rollbackExternalPayload(ctx, dataStorage, savedExternalKey)
-		s.rollbackExternalPayload(ctx, dataStorage, chunkKey)
+		s.rollbackExternalPayload(ctx, dataStorage, preparedChunks.ExternalKey)
 		log.Error(ctx, "Failed to update request status to completed", log.Cause(err))
 		return err
 	}
@@ -1003,7 +1072,7 @@ func (s *RequestService) UpdateRequestFinalized(
 		s.clearPreviousChannelForRequest(saveCtx, req)
 	}
 
-	return chunkErr
+	return nil
 }
 
 // recordChatRequestMetrics reports the transition of a request into a
@@ -1152,7 +1221,9 @@ func (s *RequestService) UpdateRequestCompletedWithAudio(
 
 	savedExternalKey := ""
 
-	if storeResponseBody {
+	if !storeResponseBody {
+		upd = upd.SetResponseBodyStorageState(request.ResponseBodyStorageStateNotStored)
+	} else {
 		responseBodyBytes, err := xjson.Marshal(responseBody)
 		if err != nil {
 			log.Error(ctx, "Failed to serialize response body", log.Cause(err))
@@ -1162,13 +1233,20 @@ func (s *RequestService) UpdateRequestCompletedWithAudio(
 		if s.shouldUseExternalStorage(ctx, dataStorage) {
 			key := GenerateResponseBodyKey(req.ProjectID, req.ID)
 			if err := s.DataStorageService.SaveData(ctx, dataStorage, key, responseBodyBytes); err != nil {
-				log.Error(ctx, "Failed to save response body to external storage", log.Cause(err))
+				logPayloadStorageFailure(ctx, "Failed to save response body to external storage", payloadLogMeta{
+					payloadType:   "response_body",
+					requestID:     req.ID,
+					dataStorageID: dataStorage.ID,
+				}, err)
+				upd = upd.SetResponseBodyStorageState(request.ResponseBodyStorageStateWriteFailed)
 			} else {
 				savedExternalKey = key
-				upd = upd.SetResponseBody(ExternalResponseBodyMarker)
+				upd = upd.SetResponseBody(ExternalResponseBodyMarker).
+					SetResponseBodyStorageState(request.ResponseBodyStorageStateExternal)
 			}
 		} else {
-			upd = upd.SetResponseBody(sanitizeJSONForStorage(responseBodyBytes))
+			upd = upd.SetResponseBody(sanitizeJSONForStorage(responseBodyBytes)).
+				SetResponseBodyStorageState(request.ResponseBodyStorageStateDatabase)
 		}
 	}
 
@@ -1242,7 +1320,9 @@ func (s *RequestService) UpdateRequestStatusExternalIDAndResponseBody(
 
 	savedExternalKey := ""
 
-	if storeResponseBody {
+	if !storeResponseBody {
+		upd = upd.SetResponseBodyStorageState(request.ResponseBodyStorageStateNotStored)
+	} else {
 		responseBodyBytes, err := xjson.Marshal(responseBody)
 		if err != nil {
 			log.Error(ctx, "Failed to serialize response body", log.Cause(err))
@@ -1256,15 +1336,22 @@ func (s *RequestService) UpdateRequestStatusExternalIDAndResponseBody(
 
 			err := s.DataStorageService.SaveData(ctx, dataStorage, key, responseBodyBytes)
 			if err != nil {
-				log.Error(ctx, "Failed to save response body to external storage", log.Cause(err))
+				logPayloadStorageFailure(ctx, "Failed to save response body to external storage", payloadLogMeta{
+					payloadType:   "response_body",
+					requestID:     req.ID,
+					dataStorageID: dataStorage.ID,
+				}, err)
 				// Continue anyway
+				upd = upd.SetResponseBodyStorageState(request.ResponseBodyStorageStateWriteFailed)
 			} else {
 				savedExternalKey = key
-				upd = upd.SetResponseBody(ExternalResponseBodyMarker)
+				upd = upd.SetResponseBody(ExternalResponseBodyMarker).
+					SetResponseBodyStorageState(request.ResponseBodyStorageStateExternal)
 			}
 		} else {
 			// Store in database
-			upd = upd.SetResponseBody(sanitizeJSONForStorage(responseBodyBytes))
+			upd = upd.SetResponseBody(sanitizeJSONForStorage(responseBodyBytes)).
+				SetResponseBodyStorageState(request.ResponseBodyStorageStateDatabase)
 		}
 	}
 
@@ -1340,7 +1427,9 @@ func (s *RequestService) UpdateRequestExecutionFinalized(
 
 	savedExternalKey := ""
 
-	if storeResponseBody {
+	if !storeResponseBody {
+		upd = upd.SetResponseBodyStorageState(requestexecution.ResponseBodyStorageStateNotStored)
+	} else {
 		responseBodyBytes, err := xjson.Marshal(responseBody)
 		if err != nil {
 			return err
@@ -1353,20 +1442,38 @@ func (s *RequestService) UpdateRequestExecutionFinalized(
 
 			err := s.DataStorageService.SaveData(ctx, dataStorage, key, responseBodyBytes)
 			if err != nil {
-				log.Error(ctx, "Failed to save execution response body to external storage", log.Cause(err))
+				logPayloadStorageFailure(ctx, "Failed to save execution response body to external storage", payloadLogMeta{
+					payloadType:   "execution_response_body",
+					requestID:     execution.RequestID,
+					executionID:   execution.ID,
+					dataStorageID: dataStorage.ID,
+				}, err)
+				upd = upd.SetResponseBodyStorageState(requestexecution.ResponseBodyStorageStateWriteFailed)
 			} else {
 				savedExternalKey = key
-				upd = upd.SetResponseBody(ExternalResponseBodyMarker)
+				upd = upd.SetResponseBody(ExternalResponseBodyMarker).
+					SetResponseBodyStorageState(requestexecution.ResponseBodyStorageStateExternal)
 			}
 		} else {
 			// Store in database
-			upd = upd.SetResponseBody(sanitizeJSONForStorage(responseBodyBytes))
+			upd = upd.SetResponseBody(sanitizeJSONForStorage(responseBodyBytes)).
+				SetResponseBodyStorageState(requestexecution.ResponseBodyStorageStateDatabase)
 		}
 	}
 
-	chunkData, chunkKey, chunkErr := s.prepareResponseChunks(ctx, dataStorage, GenerateExecutionResponseChunksKey(execution.ProjectID, execution.RequestID, execution.ID), chunks)
-	if chunkData != nil {
-		upd = upd.SetResponseChunks(chunkData)
+	preparedChunks := s.prepareResponseChunks(ctx, dataStorage, GenerateExecutionResponseChunksKey(execution.ProjectID, execution.RequestID, execution.ID), chunks, payloadLogMeta{
+		payloadType:   "execution_response_chunks",
+		requestID:     execution.RequestID,
+		executionID:   execution.ID,
+		dataStorageID: execution.DataStorageID,
+	})
+	if preparedChunks.Data != nil {
+		upd = upd.SetResponseChunks(preparedChunks.Data)
+	}
+	if preparedChunks.StorageState != nil {
+		if state, ok := toExecutionChunksStorageState(*preparedChunks.StorageState); ok {
+			upd = upd.SetResponseChunksStorageState(state)
+		}
 	}
 
 	// Uploads may exhaust the incoming persistence deadline. Give the terminal
@@ -1377,12 +1484,12 @@ func (s *RequestService) UpdateRequestExecutionFinalized(
 	err := s.saveRequestExecutionUpdate(saveCtx, execution.ID, upd)
 	if err != nil {
 		s.rollbackExternalPayload(ctx, dataStorage, savedExternalKey)
-		s.rollbackExternalPayload(ctx, dataStorage, chunkKey)
+		s.rollbackExternalPayload(ctx, dataStorage, preparedChunks.ExternalKey)
 		log.Error(ctx, "Failed to update finalized request execution", log.Cause(err), log.Any("status", status))
 		return err
 	}
 
-	return chunkErr
+	return nil
 }
 
 // UpdateRequestExecutionCanceled updates request execution status to canceled with error message.
@@ -1474,10 +1581,20 @@ func (s *RequestService) UpdateRequestExecutionStatusWithMetrics(
 	if len(chunks) > 0 {
 		dataStorage = s.recordDataStorage(ctx, execution.DataStorageID)
 	}
-	chunkData, chunkKey, chunkErr := s.prepareResponseChunks(ctx, dataStorage,
-		GenerateExecutionResponseChunksKey(execution.ProjectID, execution.RequestID, execution.ID), chunks)
-	if chunkData != nil {
-		upd = upd.SetResponseChunks(chunkData)
+	preparedChunks := s.prepareResponseChunks(ctx, dataStorage,
+		GenerateExecutionResponseChunksKey(execution.ProjectID, execution.RequestID, execution.ID), chunks, payloadLogMeta{
+			payloadType:   "execution_response_chunks",
+			requestID:     execution.RequestID,
+			executionID:   execution.ID,
+			dataStorageID: execution.DataStorageID,
+		})
+	if preparedChunks.Data != nil {
+		upd = upd.SetResponseChunks(preparedChunks.Data)
+	}
+	if preparedChunks.StorageState != nil {
+		if state, ok := toExecutionChunksStorageState(*preparedChunks.StorageState); ok {
+			upd = upd.SetResponseChunksStorageState(state)
+		}
 	}
 
 	// Uploads may exhaust the incoming persistence deadline. Give the terminal
@@ -1487,12 +1604,12 @@ func (s *RequestService) UpdateRequestExecutionStatusWithMetrics(
 
 	err := s.saveRequestExecutionUpdate(saveCtx, execution.ID, upd)
 	if err != nil {
-		s.rollbackExternalPayload(ctx, dataStorage, chunkKey)
+		s.rollbackExternalPayload(ctx, dataStorage, preparedChunks.ExternalKey)
 		log.Error(ctx, "Failed to update request execution status", log.Cause(err), log.Any("status", status))
 		return err
 	}
 
-	return chunkErr
+	return nil
 }
 
 // UpdateRequestExecutionStatusFromError updates request execution status based on error type and sets error message.
@@ -1561,20 +1678,34 @@ func marshalStreamEventForStorage(chunk *httpclient.StreamEvent) (objects.JSONRa
 	})
 }
 
-// prepareResponseChunks prepares the chunk column for a terminal update. An external
-// payload is written first; callers roll it back if the database update fails.
-// A chunk-storage failure must not prevent the terminal status from being saved.
-func (s *RequestService) prepareResponseChunks(ctx context.Context, dataStorage *ent.DataStorage, key string, chunks []*httpclient.StreamEvent) ([]objects.JSONRawMessage, string, error) {
+type preparedResponseChunks struct {
+	Data         []objects.JSONRawMessage
+	ExternalKey  string
+	StorageState *PayloadStorageState
+}
+
+// prepareResponseChunks prepares the chunk column and explicit storage state for a terminal update.
+// An external payload is written first; callers roll it back if the database update fails.
+// A chunk-storage failure is recorded as WRITE_FAILED and does not prevent the terminal status from being saved.
+func (s *RequestService) prepareResponseChunks(
+	ctx context.Context,
+	dataStorage *ent.DataStorage,
+	key string,
+	chunks []*httpclient.StreamEvent,
+	meta payloadLogMeta,
+) preparedResponseChunks {
 	if len(chunks) == 0 {
-		return nil, "", nil
+		return preparedResponseChunks{}
 	}
 	storeChunks, err := s.SystemService.StoreChunks(ctx)
 	if err != nil {
 		log.Warn(ctx, "Failed to get StoreChunks setting, defaulting to false", log.Cause(err))
-		return nil, "", nil
+		state := PayloadStorageStateNotStored
+		return preparedResponseChunks{StorageState: &state}
 	}
 	if !storeChunks {
-		return nil, "", nil
+		state := PayloadStorageStateNotStored
+		return preparedResponseChunks{StorageState: &state}
 	}
 	var chunkBytes []objects.JSONRawMessage
 	for _, chunk := range chunks {
@@ -1589,24 +1720,41 @@ func (s *RequestService) prepareResponseChunks(ctx context.Context, dataStorage 
 		chunkBytes = append(chunkBytes, b)
 	}
 	if len(chunkBytes) == 0 {
-		return nil, "", nil
+		state := PayloadStorageStateDatabase
+		return preparedResponseChunks{
+			Data:         []objects.JSONRawMessage{},
+			StorageState: &state,
+		}
 	}
 	if s.shouldUseExternalStorage(ctx, dataStorage) {
 		// External storage keeps the exact marshaled bytes; only the jsonb column
 		// needs the escape repair below.
 		payload, err := json.Marshal(chunkBytes)
 		if err != nil {
-			return nil, "", fmt.Errorf("failed to marshal all chunks: %w", err)
+			logPayloadStorageFailure(ctx, "Failed to marshal response chunks for external storage", meta, err)
+			state := PayloadStorageStateWriteFailed
+			return preparedResponseChunks{StorageState: &state}
 		}
 		if err := s.DataStorageService.SaveData(ctx, dataStorage, key, payload); err != nil {
-			return nil, "", fmt.Errorf("failed to save chunks to external storage: %w", err)
+			logPayloadStorageFailure(ctx, "Failed to save response chunks to external storage", meta, err)
+			state := PayloadStorageStateWriteFailed
+			return preparedResponseChunks{StorageState: &state}
 		}
-		return ExternalResponseChunksMarker, key, nil
+		state := PayloadStorageStateExternal
+		return preparedResponseChunks{
+			Data:         ExternalResponseChunksMarker,
+			ExternalKey:  key,
+			StorageState: &state,
+		}
 	}
 	for i, b := range chunkBytes {
 		chunkBytes[i] = sanitizeJSONForStorage(b)
 	}
-	return chunkBytes, "", nil
+	state := PayloadStorageStateDatabase
+	return preparedResponseChunks{
+		Data:         chunkBytes,
+		StorageState: &state,
+	}
 }
 
 // MarkRequestCanceled updates request status to canceled.
@@ -1659,9 +1807,18 @@ func (s *RequestService) UpdateRequestStatusFromError(ctx context.Context, req *
 	if len(chunks) > 0 {
 		dataStorage = s.recordDataStorage(ctx, req.DataStorageID)
 	}
-	chunkData, chunkKey, chunkErr := s.prepareResponseChunks(ctx, dataStorage, GenerateResponseChunksKey(req.ProjectID, req.ID), chunks)
-	if chunkData != nil {
-		upd = upd.SetResponseChunks(chunkData)
+	preparedChunks := s.prepareResponseChunks(ctx, dataStorage, GenerateResponseChunksKey(req.ProjectID, req.ID), chunks, payloadLogMeta{
+		payloadType:   "response_chunks",
+		requestID:     req.ID,
+		dataStorageID: req.DataStorageID,
+	})
+	if preparedChunks.Data != nil {
+		upd = upd.SetResponseChunks(preparedChunks.Data)
+	}
+	if preparedChunks.StorageState != nil {
+		if state, ok := toRequestChunksStorageState(*preparedChunks.StorageState); ok {
+			upd = upd.SetResponseChunksStorageState(state)
+		}
 	}
 	// Uploads may exhaust the incoming persistence deadline. Give the terminal
 	// database write its own bounded budget after payload preparation finishes.
@@ -1670,7 +1827,7 @@ func (s *RequestService) UpdateRequestStatusFromError(ctx context.Context, req *
 
 	err := s.saveRequestUpdate(saveCtx, req.ID, upd)
 	if err != nil {
-		s.rollbackExternalPayload(ctx, dataStorage, chunkKey)
+		s.rollbackExternalPayload(ctx, dataStorage, preparedChunks.ExternalKey)
 		return fmt.Errorf("failed to update request status: %w", err)
 	}
 
@@ -1680,7 +1837,7 @@ func (s *RequestService) UpdateRequestStatusFromError(ctx context.Context, req *
 		s.clearPreviousChannelForRequest(saveCtx, req)
 	}
 
-	return chunkErr
+	return nil
 }
 
 // cancelStaleRecords updates records older than maxAge to canceled status.
@@ -1755,33 +1912,13 @@ func (s *RequestService) LoadRequestBody(ctx context.Context, req *ent.Request) 
 	if req == nil {
 		return nil, fmt.Errorf("request is nil")
 	}
-	if req.RequestBodyChunked {
+	if req.RequestBodyChunked && (req.RequestBodyStorageState == nil || requestBodyStorageState(req) == PayloadStorageStateDatabase) {
 		return LoadChunkedRequestBody(ctx, s.entFromContext(ctx), req.ProjectID, req.ID, 0, req.RequestBody)
 	}
 
-	dataStorage, err := s.getDataStorage(ctx, req.DataStorageID)
-	if err != nil {
-		log.Warn(ctx, "Failed to get data storage for request body", log.Cause(err), log.Int("request_id", req.ID))
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	if !s.shouldUseExternalStorage(ctx, dataStorage) {
-		if req.RequestBody == nil {
-			return xjson.EmptyJSONRawMessage, nil
-		}
-
-		return req.RequestBody, nil
-	}
-
-	key := GenerateRequestBodyKey(req.ProjectID, req.ID)
-
-	data, err := s.DataStorageService.LoadData(ctx, dataStorage, key)
-	if err != nil {
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	if json.Valid(data) {
-		return objects.JSONRawMessage(data), nil
+	res := s.LoadRequestBodyResult(ctx, req)
+	if len(res.Data) > 0 && json.Valid(res.Data) {
+		return res.Data, nil
 	}
 
 	return xjson.EmptyJSONRawMessage, nil
@@ -1793,34 +1930,9 @@ func (s *RequestService) LoadResponseBody(ctx context.Context, req *ent.Request)
 		return nil, fmt.Errorf("request is nil")
 	}
 
-	// Realtime persists gateway audit metadata directly, including failed turns.
-	if req.Format == llm.APIFormatOpenAIRealtime.String() {
-		return sanitizeLoadedResponseBody(req.ResponseBody), nil
-	}
-	// Only load response body if request is completed
-	if req.Status != request.StatusCompleted {
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	dataStorage, err := s.getDataStorage(ctx, req.DataStorageID)
-	if err != nil {
-		log.Warn(ctx, "Failed to get data storage for request response body", log.Cause(err), log.Int("request_id", req.ID))
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	if !s.shouldUseExternalStorage(ctx, dataStorage) {
-		return sanitizeLoadedResponseBody(req.ResponseBody), nil
-	}
-
-	key := GenerateResponseBodyKey(req.ProjectID, req.ID)
-
-	data, err := s.DataStorageService.LoadData(ctx, dataStorage, key)
-	if err != nil {
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	if json.Valid(data) {
-		return objects.JSONRawMessage(data), nil
+	res := s.LoadResponseBodyResult(ctx, req)
+	if len(res.Data) > 0 && json.Valid(res.Data) {
+		return res.Data, nil
 	}
 
 	return xjson.EmptyJSONRawMessage, nil
@@ -1863,14 +1975,19 @@ func (s *RequestService) LoadCompletedResponsesSession(
 		return nil, nil, false, fmt.Errorf("failed to find completed Responses request: %w", err)
 	}
 
-	storedRequest, err := s.LoadRequestBody(ctx, req)
-	if err != nil {
-		return nil, nil, false, fmt.Errorf("failed to load Responses request body: %w", err)
+	reqResult := s.LoadRequestBodyResult(ctx, req)
+	if err := reqResult.storageError("Responses request body"); err != nil {
+		return nil, nil, false, err
 	}
-	storedResponse, err := s.LoadResponseBody(ctx, req)
-	if err != nil {
-		return nil, nil, false, fmt.Errorf("failed to load Responses response body: %w", err)
+	respResult := s.LoadResponseBodyResult(ctx, req)
+	if err := respResult.storageError("Responses response body"); err != nil {
+		return nil, nil, false, err
 	}
+	if reqResult.LoadState != PayloadLoadStateLoaded || respResult.LoadState != PayloadLoadStateLoaded {
+		return nil, nil, false, nil
+	}
+	storedRequest := reqResult.Data
+	storedResponse := respResult.Data
 	if bytes.Equal(storedRequest, xjson.EmptyJSONRawMessage) ||
 		bytes.Equal(storedResponse, xjson.EmptyJSONRawMessage) ||
 		!json.Valid(storedRequest) ||
@@ -1907,52 +2024,13 @@ func (s *RequestService) LoadResponseChunks(ctx context.Context, req *ent.Reques
 	if req == nil {
 		return nil, fmt.Errorf("request is nil")
 	}
-	// Live preview for active streaming requests
-	if req.Stream && req.Status == request.StatusProcessing {
-		chunks := s.LiveStreamRegistry.GetRequestChunks(req.ID)
-		return chunks, nil
-	}
-	// Load persisted chunks for finished streams, including failed/canceled ones
-	// that still buffered partial upstream output for debugging.
-	if !req.Stream || !isFinishedStreamStatus(req.Status) {
+
+	res := s.LoadResponseChunksResult(ctx, req)
+	if res.Data == nil {
 		return []objects.JSONRawMessage{}, nil
 	}
 
-	dataStorage, err := s.getDataStorage(ctx, req.DataStorageID)
-	if err != nil {
-		// No external storage configured (common in tests / DB-only installs).
-		// Fall back to whatever was persisted on the request row.
-		if chunks := sanitizeLoadedResponseChunks(req.ResponseChunks); len(chunks) > 0 {
-			return chunks, nil
-		}
-		log.Warn(ctx, "Failed to get data storage for request response chunks", log.Cause(err), log.Int("request_id", req.ID))
-		return []objects.JSONRawMessage{}, nil
-	}
-
-	if !s.shouldUseExternalStorage(ctx, dataStorage) {
-		return sanitizeLoadedResponseChunks(req.ResponseChunks), nil
-	}
-
-	key := GenerateResponseChunksKey(req.ProjectID, req.ID)
-
-	data, err := s.DataStorageService.LoadData(ctx, dataStorage, key)
-	if err != nil {
-		log.Warn(ctx, "Failed to load request response chunks", log.Cause(err), log.Int("request_id", req.ID))
-
-		return []objects.JSONRawMessage{}, nil
-	}
-
-	if len(data) == 0 {
-		return []objects.JSONRawMessage{}, nil
-	}
-
-	var chunks []objects.JSONRawMessage
-	if err := json.Unmarshal(data, &chunks); err != nil {
-		log.Warn(ctx, "Failed to unmarshal request response chunks", log.Cause(err), log.Int("request_id", req.ID))
-		return []objects.JSONRawMessage{}, nil
-	}
-
-	return chunks, nil
+	return res.Data, nil
 }
 
 // LoadRequestExecutionRequestBody returns the execution request body, loading from external storage when necessary.
@@ -1960,33 +2038,13 @@ func (s *RequestService) LoadRequestExecutionRequestBody(ctx context.Context, ex
 	if exec == nil {
 		return nil, fmt.Errorf("request execution is nil")
 	}
-	if exec.RequestBodyChunked {
+	if exec.RequestBodyChunked && (exec.RequestBodyStorageState == nil || executionRequestBodyStorageState(exec) == PayloadStorageStateDatabase) {
 		return LoadChunkedRequestBody(ctx, s.entFromContext(ctx), exec.ProjectID, 0, exec.ID, exec.RequestBody)
 	}
 
-	dataStorage, err := s.getDataStorage(ctx, exec.DataStorageID)
-	if err != nil {
-		log.Warn(ctx, "Failed to get data storage for execution request body", log.Cause(err), log.Int("execution_id", exec.ID))
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	if !s.shouldUseExternalStorage(ctx, dataStorage) {
-		if exec.RequestBody == nil {
-			return xjson.EmptyJSONRawMessage, nil
-		}
-
-		return exec.RequestBody, nil
-	}
-
-	key := GenerateExecutionRequestBodyKey(exec.ProjectID, exec.RequestID, exec.ID)
-
-	data, err := s.DataStorageService.LoadData(ctx, dataStorage, key)
-	if err != nil {
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	if json.Valid(data) {
-		return objects.JSONRawMessage(data), nil
+	res := s.LoadRequestExecutionRequestBodyResult(ctx, exec)
+	if len(res.Data) > 0 && json.Valid(res.Data) {
+		return res.Data, nil
 	}
 
 	return xjson.EmptyJSONRawMessage, nil
@@ -1998,30 +2056,9 @@ func (s *RequestService) LoadRequestExecutionResponseBody(ctx context.Context, e
 		return nil, fmt.Errorf("request execution is nil")
 	}
 
-	// Only load response body if execution is completed
-	if exec.Status != requestexecution.StatusCompleted {
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	dataStorage, err := s.getDataStorage(ctx, exec.DataStorageID)
-	if err != nil {
-		log.Warn(ctx, "Failed to get data storage for execution response body", log.Cause(err), log.Int("execution_id", exec.ID))
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	if !s.shouldUseExternalStorage(ctx, dataStorage) {
-		return sanitizeLoadedResponseBody(exec.ResponseBody), nil
-	}
-
-	key := GenerateExecutionResponseBodyKey(exec.ProjectID, exec.RequestID, exec.ID)
-
-	data, err := s.DataStorageService.LoadData(ctx, dataStorage, key)
-	if err != nil {
-		return xjson.EmptyJSONRawMessage, nil
-	}
-
-	if json.Valid(data) {
-		return objects.JSONRawMessage(data), nil
+	res := s.LoadRequestExecutionResponseBodyResult(ctx, exec)
+	if len(res.Data) > 0 && json.Valid(res.Data) {
+		return res.Data, nil
 	}
 
 	return xjson.EmptyJSONRawMessage, nil
@@ -2033,52 +2070,12 @@ func (s *RequestService) LoadRequestExecutionResponseChunks(ctx context.Context,
 		return nil, fmt.Errorf("request execution is nil")
 	}
 
-	// Live preview for active streaming executions
-	if exec.Stream && exec.Status == requestexecution.StatusProcessing {
-		chunks := s.LiveStreamRegistry.GetExecutionChunks(exec.ID)
-		return chunks, nil
-	}
-	// Load persisted chunks for finished streams, including failed/canceled ones
-	// that still buffered partial upstream output for debugging.
-	if !exec.Stream || !isFinishedExecutionStatus(exec.Status) {
+	res := s.LoadRequestExecutionResponseChunksResult(ctx, exec)
+	if res.Data == nil {
 		return []objects.JSONRawMessage{}, nil
 	}
 
-	dataStorage, err := s.getDataStorage(ctx, exec.DataStorageID)
-	if err != nil {
-		// No external storage configured (common in tests / DB-only installs).
-		// Fall back to whatever was persisted on the execution row.
-		if chunks := sanitizeLoadedResponseChunks(exec.ResponseChunks); len(chunks) > 0 {
-			return chunks, nil
-		}
-		log.Warn(ctx, "Failed to get data storage for execution response chunks", log.Cause(err), log.Int("execution_id", exec.ID))
-		return []objects.JSONRawMessage{}, nil
-	}
-
-	if !s.shouldUseExternalStorage(ctx, dataStorage) {
-		return sanitizeLoadedResponseChunks(exec.ResponseChunks), nil
-	}
-
-	key := GenerateExecutionResponseChunksKey(exec.ProjectID, exec.RequestID, exec.ID)
-
-	data, err := s.DataStorageService.LoadData(ctx, dataStorage, key)
-	if err != nil {
-		log.Warn(ctx, "Failed to load request execution response chunks", log.Cause(err), log.Int("execution_id", exec.ID))
-
-		return []objects.JSONRawMessage{}, nil
-	}
-
-	if json.Valid(data) {
-		var chunks []objects.JSONRawMessage
-		if err := json.Unmarshal(data, &chunks); err != nil {
-			log.Warn(ctx, "Failed to unmarshal request execution response chunks", log.Cause(err), log.Int("execution_id", exec.ID))
-			return []objects.JSONRawMessage{}, nil
-		}
-
-		return chunks, nil
-	}
-
-	return []objects.JSONRawMessage{}, nil
+	return res.Data, nil
 }
 
 func (s *RequestService) GetTraceFirstRequest(ctx context.Context, traceID int) (*ent.Request, error) {

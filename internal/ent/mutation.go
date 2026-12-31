@@ -21250,12 +21250,15 @@ type RequestMutation struct {
 	request_body                      *objects.JSONRawMessage
 	appendrequest_body                objects.JSONRawMessage
 	request_body_chunked              *bool
+	request_body_storage_state        *request.RequestBodyStorageState
 	response_headers                  *objects.JSONRawMessage
 	appendresponse_headers            objects.JSONRawMessage
 	response_body                     *objects.JSONRawMessage
 	appendresponse_body               objects.JSONRawMessage
+	response_body_storage_state       *request.ResponseBodyStorageState
 	response_chunks                   *[]objects.JSONRawMessage
 	appendresponse_chunks             []objects.JSONRawMessage
+	response_chunks_storage_state     *request.ResponseChunksStorageState
 	external_id                       *string
 	status                            *request.Status
 	stream                            *bool
@@ -22029,6 +22032,55 @@ func (m *RequestMutation) ResetRequestBodyChunked() {
 	m.request_body_chunked = nil
 }
 
+// SetRequestBodyStorageState sets the "request_body_storage_state" field.
+func (m *RequestMutation) SetRequestBodyStorageState(rbss request.RequestBodyStorageState) {
+	m.request_body_storage_state = &rbss
+}
+
+// RequestBodyStorageState returns the value of the "request_body_storage_state" field in the mutation.
+func (m *RequestMutation) RequestBodyStorageState() (r request.RequestBodyStorageState, exists bool) {
+	v := m.request_body_storage_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestBodyStorageState returns the old "request_body_storage_state" field's value of the Request entity.
+// If the Request object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RequestMutation) OldRequestBodyStorageState(ctx context.Context) (v *request.RequestBodyStorageState, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestBodyStorageState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestBodyStorageState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestBodyStorageState: %w", err)
+	}
+	return oldValue.RequestBodyStorageState, nil
+}
+
+// ClearRequestBodyStorageState clears the value of the "request_body_storage_state" field.
+func (m *RequestMutation) ClearRequestBodyStorageState() {
+	m.request_body_storage_state = nil
+	m.clearedFields[request.FieldRequestBodyStorageState] = struct{}{}
+}
+
+// RequestBodyStorageStateCleared returns if the "request_body_storage_state" field was cleared in this mutation.
+func (m *RequestMutation) RequestBodyStorageStateCleared() bool {
+	_, ok := m.clearedFields[request.FieldRequestBodyStorageState]
+	return ok
+}
+
+// ResetRequestBodyStorageState resets all changes to the "request_body_storage_state" field.
+func (m *RequestMutation) ResetRequestBodyStorageState() {
+	m.request_body_storage_state = nil
+	delete(m.clearedFields, request.FieldRequestBodyStorageState)
+}
+
 // SetResponseHeaders sets the "response_headers" field.
 func (m *RequestMutation) SetResponseHeaders(orm objects.JSONRawMessage) {
 	m.response_headers = &orm
@@ -22159,6 +22211,55 @@ func (m *RequestMutation) ResetResponseBody() {
 	delete(m.clearedFields, request.FieldResponseBody)
 }
 
+// SetResponseBodyStorageState sets the "response_body_storage_state" field.
+func (m *RequestMutation) SetResponseBodyStorageState(rbss request.ResponseBodyStorageState) {
+	m.response_body_storage_state = &rbss
+}
+
+// ResponseBodyStorageState returns the value of the "response_body_storage_state" field in the mutation.
+func (m *RequestMutation) ResponseBodyStorageState() (r request.ResponseBodyStorageState, exists bool) {
+	v := m.response_body_storage_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResponseBodyStorageState returns the old "response_body_storage_state" field's value of the Request entity.
+// If the Request object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RequestMutation) OldResponseBodyStorageState(ctx context.Context) (v *request.ResponseBodyStorageState, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResponseBodyStorageState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResponseBodyStorageState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResponseBodyStorageState: %w", err)
+	}
+	return oldValue.ResponseBodyStorageState, nil
+}
+
+// ClearResponseBodyStorageState clears the value of the "response_body_storage_state" field.
+func (m *RequestMutation) ClearResponseBodyStorageState() {
+	m.response_body_storage_state = nil
+	m.clearedFields[request.FieldResponseBodyStorageState] = struct{}{}
+}
+
+// ResponseBodyStorageStateCleared returns if the "response_body_storage_state" field was cleared in this mutation.
+func (m *RequestMutation) ResponseBodyStorageStateCleared() bool {
+	_, ok := m.clearedFields[request.FieldResponseBodyStorageState]
+	return ok
+}
+
+// ResetResponseBodyStorageState resets all changes to the "response_body_storage_state" field.
+func (m *RequestMutation) ResetResponseBodyStorageState() {
+	m.response_body_storage_state = nil
+	delete(m.clearedFields, request.FieldResponseBodyStorageState)
+}
+
 // SetResponseChunks sets the "response_chunks" field.
 func (m *RequestMutation) SetResponseChunks(orm []objects.JSONRawMessage) {
 	m.response_chunks = &orm
@@ -22222,6 +22323,55 @@ func (m *RequestMutation) ResetResponseChunks() {
 	m.response_chunks = nil
 	m.appendresponse_chunks = nil
 	delete(m.clearedFields, request.FieldResponseChunks)
+}
+
+// SetResponseChunksStorageState sets the "response_chunks_storage_state" field.
+func (m *RequestMutation) SetResponseChunksStorageState(rcss request.ResponseChunksStorageState) {
+	m.response_chunks_storage_state = &rcss
+}
+
+// ResponseChunksStorageState returns the value of the "response_chunks_storage_state" field in the mutation.
+func (m *RequestMutation) ResponseChunksStorageState() (r request.ResponseChunksStorageState, exists bool) {
+	v := m.response_chunks_storage_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResponseChunksStorageState returns the old "response_chunks_storage_state" field's value of the Request entity.
+// If the Request object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RequestMutation) OldResponseChunksStorageState(ctx context.Context) (v *request.ResponseChunksStorageState, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResponseChunksStorageState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResponseChunksStorageState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResponseChunksStorageState: %w", err)
+	}
+	return oldValue.ResponseChunksStorageState, nil
+}
+
+// ClearResponseChunksStorageState clears the value of the "response_chunks_storage_state" field.
+func (m *RequestMutation) ClearResponseChunksStorageState() {
+	m.response_chunks_storage_state = nil
+	m.clearedFields[request.FieldResponseChunksStorageState] = struct{}{}
+}
+
+// ResponseChunksStorageStateCleared returns if the "response_chunks_storage_state" field was cleared in this mutation.
+func (m *RequestMutation) ResponseChunksStorageStateCleared() bool {
+	_, ok := m.clearedFields[request.FieldResponseChunksStorageState]
+	return ok
+}
+
+// ResetResponseChunksStorageState resets all changes to the "response_chunks_storage_state" field.
+func (m *RequestMutation) ResetResponseChunksStorageState() {
+	m.response_chunks_storage_state = nil
+	delete(m.clearedFields, request.FieldResponseChunksStorageState)
 }
 
 // SetChannelID sets the "channel_id" field.
@@ -23211,7 +23361,7 @@ func (m *RequestMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RequestMutation) Fields() []string {
-	fields := make([]string, 0, 30)
+	fields := make([]string, 0, 33)
 	if m.created_at != nil {
 		fields = append(fields, request.FieldCreatedAt)
 	}
@@ -23254,14 +23404,23 @@ func (m *RequestMutation) Fields() []string {
 	if m.request_body_chunked != nil {
 		fields = append(fields, request.FieldRequestBodyChunked)
 	}
+	if m.request_body_storage_state != nil {
+		fields = append(fields, request.FieldRequestBodyStorageState)
+	}
 	if m.response_headers != nil {
 		fields = append(fields, request.FieldResponseHeaders)
 	}
 	if m.response_body != nil {
 		fields = append(fields, request.FieldResponseBody)
 	}
+	if m.response_body_storage_state != nil {
+		fields = append(fields, request.FieldResponseBodyStorageState)
+	}
 	if m.response_chunks != nil {
 		fields = append(fields, request.FieldResponseChunks)
+	}
+	if m.response_chunks_storage_state != nil {
+		fields = append(fields, request.FieldResponseChunksStorageState)
 	}
 	if m.channel != nil {
 		fields = append(fields, request.FieldChannelID)
@@ -23338,12 +23497,18 @@ func (m *RequestMutation) Field(name string) (ent.Value, bool) {
 		return m.RequestBody()
 	case request.FieldRequestBodyChunked:
 		return m.RequestBodyChunked()
+	case request.FieldRequestBodyStorageState:
+		return m.RequestBodyStorageState()
 	case request.FieldResponseHeaders:
 		return m.ResponseHeaders()
 	case request.FieldResponseBody:
 		return m.ResponseBody()
+	case request.FieldResponseBodyStorageState:
+		return m.ResponseBodyStorageState()
 	case request.FieldResponseChunks:
 		return m.ResponseChunks()
+	case request.FieldResponseChunksStorageState:
+		return m.ResponseChunksStorageState()
 	case request.FieldChannelID:
 		return m.ChannelID()
 	case request.FieldExternalID:
@@ -23407,12 +23572,18 @@ func (m *RequestMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldRequestBody(ctx)
 	case request.FieldRequestBodyChunked:
 		return m.OldRequestBodyChunked(ctx)
+	case request.FieldRequestBodyStorageState:
+		return m.OldRequestBodyStorageState(ctx)
 	case request.FieldResponseHeaders:
 		return m.OldResponseHeaders(ctx)
 	case request.FieldResponseBody:
 		return m.OldResponseBody(ctx)
+	case request.FieldResponseBodyStorageState:
+		return m.OldResponseBodyStorageState(ctx)
 	case request.FieldResponseChunks:
 		return m.OldResponseChunks(ctx)
+	case request.FieldResponseChunksStorageState:
+		return m.OldResponseChunksStorageState(ctx)
 	case request.FieldChannelID:
 		return m.OldChannelID(ctx)
 	case request.FieldExternalID:
@@ -23546,6 +23717,13 @@ func (m *RequestMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRequestBodyChunked(v)
 		return nil
+	case request.FieldRequestBodyStorageState:
+		v, ok := value.(request.RequestBodyStorageState)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestBodyStorageState(v)
+		return nil
 	case request.FieldResponseHeaders:
 		v, ok := value.(objects.JSONRawMessage)
 		if !ok {
@@ -23560,12 +23738,26 @@ func (m *RequestMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetResponseBody(v)
 		return nil
+	case request.FieldResponseBodyStorageState:
+		v, ok := value.(request.ResponseBodyStorageState)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResponseBodyStorageState(v)
+		return nil
 	case request.FieldResponseChunks:
 		v, ok := value.([]objects.JSONRawMessage)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetResponseChunks(v)
+		return nil
+	case request.FieldResponseChunksStorageState:
+		v, ok := value.(request.ResponseChunksStorageState)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResponseChunksStorageState(v)
 		return nil
 	case request.FieldChannelID:
 		v, ok := value.(int)
@@ -23769,14 +23961,23 @@ func (m *RequestMutation) ClearedFields() []string {
 	if m.FieldCleared(request.FieldRequestHeaders) {
 		fields = append(fields, request.FieldRequestHeaders)
 	}
+	if m.FieldCleared(request.FieldRequestBodyStorageState) {
+		fields = append(fields, request.FieldRequestBodyStorageState)
+	}
 	if m.FieldCleared(request.FieldResponseHeaders) {
 		fields = append(fields, request.FieldResponseHeaders)
 	}
 	if m.FieldCleared(request.FieldResponseBody) {
 		fields = append(fields, request.FieldResponseBody)
 	}
+	if m.FieldCleared(request.FieldResponseBodyStorageState) {
+		fields = append(fields, request.FieldResponseBodyStorageState)
+	}
 	if m.FieldCleared(request.FieldResponseChunks) {
 		fields = append(fields, request.FieldResponseChunks)
+	}
+	if m.FieldCleared(request.FieldResponseChunksStorageState) {
+		fields = append(fields, request.FieldResponseChunksStorageState)
 	}
 	if m.FieldCleared(request.FieldChannelID) {
 		fields = append(fields, request.FieldChannelID)
@@ -23834,14 +24035,23 @@ func (m *RequestMutation) ClearField(name string) error {
 	case request.FieldRequestHeaders:
 		m.ClearRequestHeaders()
 		return nil
+	case request.FieldRequestBodyStorageState:
+		m.ClearRequestBodyStorageState()
+		return nil
 	case request.FieldResponseHeaders:
 		m.ClearResponseHeaders()
 		return nil
 	case request.FieldResponseBody:
 		m.ClearResponseBody()
 		return nil
+	case request.FieldResponseBodyStorageState:
+		m.ClearResponseBodyStorageState()
+		return nil
 	case request.FieldResponseChunks:
 		m.ClearResponseChunks()
+		return nil
+	case request.FieldResponseChunksStorageState:
+		m.ClearResponseChunksStorageState()
 		return nil
 	case request.FieldChannelID:
 		m.ClearChannelID()
@@ -23917,14 +24127,23 @@ func (m *RequestMutation) ResetField(name string) error {
 	case request.FieldRequestBodyChunked:
 		m.ResetRequestBodyChunked()
 		return nil
+	case request.FieldRequestBodyStorageState:
+		m.ResetRequestBodyStorageState()
+		return nil
 	case request.FieldResponseHeaders:
 		m.ResetResponseHeaders()
 		return nil
 	case request.FieldResponseBody:
 		m.ResetResponseBody()
 		return nil
+	case request.FieldResponseBodyStorageState:
+		m.ResetResponseBodyStorageState()
+		return nil
 	case request.FieldResponseChunks:
 		m.ResetResponseChunks()
+		return nil
+	case request.FieldResponseChunksStorageState:
+		m.ResetResponseChunksStorageState()
 		return nil
 	case request.FieldChannelID:
 		m.ResetChannelID()
@@ -25631,12 +25850,15 @@ type RequestExecutionMutation struct {
 	request_body                      *objects.JSONRawMessage
 	appendrequest_body                objects.JSONRawMessage
 	request_body_chunked              *bool
+	request_body_storage_state        *requestexecution.RequestBodyStorageState
 	response_headers                  *objects.JSONRawMessage
 	appendresponse_headers            objects.JSONRawMessage
 	response_body                     *objects.JSONRawMessage
 	appendresponse_body               objects.JSONRawMessage
+	response_body_storage_state       *requestexecution.ResponseBodyStorageState
 	response_chunks                   *[]objects.JSONRawMessage
 	appendresponse_chunks             []objects.JSONRawMessage
+	response_chunks_storage_state     *requestexecution.ResponseChunksStorageState
 	error_message                     *string
 	response_status_code              *int
 	addresponse_status_code           *int
@@ -26452,6 +26674,55 @@ func (m *RequestExecutionMutation) ResetRequestBodyChunked() {
 	m.request_body_chunked = nil
 }
 
+// SetRequestBodyStorageState sets the "request_body_storage_state" field.
+func (m *RequestExecutionMutation) SetRequestBodyStorageState(rbss requestexecution.RequestBodyStorageState) {
+	m.request_body_storage_state = &rbss
+}
+
+// RequestBodyStorageState returns the value of the "request_body_storage_state" field in the mutation.
+func (m *RequestExecutionMutation) RequestBodyStorageState() (r requestexecution.RequestBodyStorageState, exists bool) {
+	v := m.request_body_storage_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestBodyStorageState returns the old "request_body_storage_state" field's value of the RequestExecution entity.
+// If the RequestExecution object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RequestExecutionMutation) OldRequestBodyStorageState(ctx context.Context) (v *requestexecution.RequestBodyStorageState, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestBodyStorageState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestBodyStorageState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestBodyStorageState: %w", err)
+	}
+	return oldValue.RequestBodyStorageState, nil
+}
+
+// ClearRequestBodyStorageState clears the value of the "request_body_storage_state" field.
+func (m *RequestExecutionMutation) ClearRequestBodyStorageState() {
+	m.request_body_storage_state = nil
+	m.clearedFields[requestexecution.FieldRequestBodyStorageState] = struct{}{}
+}
+
+// RequestBodyStorageStateCleared returns if the "request_body_storage_state" field was cleared in this mutation.
+func (m *RequestExecutionMutation) RequestBodyStorageStateCleared() bool {
+	_, ok := m.clearedFields[requestexecution.FieldRequestBodyStorageState]
+	return ok
+}
+
+// ResetRequestBodyStorageState resets all changes to the "request_body_storage_state" field.
+func (m *RequestExecutionMutation) ResetRequestBodyStorageState() {
+	m.request_body_storage_state = nil
+	delete(m.clearedFields, requestexecution.FieldRequestBodyStorageState)
+}
+
 // SetResponseHeaders sets the "response_headers" field.
 func (m *RequestExecutionMutation) SetResponseHeaders(orm objects.JSONRawMessage) {
 	m.response_headers = &orm
@@ -26582,6 +26853,55 @@ func (m *RequestExecutionMutation) ResetResponseBody() {
 	delete(m.clearedFields, requestexecution.FieldResponseBody)
 }
 
+// SetResponseBodyStorageState sets the "response_body_storage_state" field.
+func (m *RequestExecutionMutation) SetResponseBodyStorageState(rbss requestexecution.ResponseBodyStorageState) {
+	m.response_body_storage_state = &rbss
+}
+
+// ResponseBodyStorageState returns the value of the "response_body_storage_state" field in the mutation.
+func (m *RequestExecutionMutation) ResponseBodyStorageState() (r requestexecution.ResponseBodyStorageState, exists bool) {
+	v := m.response_body_storage_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResponseBodyStorageState returns the old "response_body_storage_state" field's value of the RequestExecution entity.
+// If the RequestExecution object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RequestExecutionMutation) OldResponseBodyStorageState(ctx context.Context) (v *requestexecution.ResponseBodyStorageState, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResponseBodyStorageState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResponseBodyStorageState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResponseBodyStorageState: %w", err)
+	}
+	return oldValue.ResponseBodyStorageState, nil
+}
+
+// ClearResponseBodyStorageState clears the value of the "response_body_storage_state" field.
+func (m *RequestExecutionMutation) ClearResponseBodyStorageState() {
+	m.response_body_storage_state = nil
+	m.clearedFields[requestexecution.FieldResponseBodyStorageState] = struct{}{}
+}
+
+// ResponseBodyStorageStateCleared returns if the "response_body_storage_state" field was cleared in this mutation.
+func (m *RequestExecutionMutation) ResponseBodyStorageStateCleared() bool {
+	_, ok := m.clearedFields[requestexecution.FieldResponseBodyStorageState]
+	return ok
+}
+
+// ResetResponseBodyStorageState resets all changes to the "response_body_storage_state" field.
+func (m *RequestExecutionMutation) ResetResponseBodyStorageState() {
+	m.response_body_storage_state = nil
+	delete(m.clearedFields, requestexecution.FieldResponseBodyStorageState)
+}
+
 // SetResponseChunks sets the "response_chunks" field.
 func (m *RequestExecutionMutation) SetResponseChunks(orm []objects.JSONRawMessage) {
 	m.response_chunks = &orm
@@ -26645,6 +26965,55 @@ func (m *RequestExecutionMutation) ResetResponseChunks() {
 	m.response_chunks = nil
 	m.appendresponse_chunks = nil
 	delete(m.clearedFields, requestexecution.FieldResponseChunks)
+}
+
+// SetResponseChunksStorageState sets the "response_chunks_storage_state" field.
+func (m *RequestExecutionMutation) SetResponseChunksStorageState(rcss requestexecution.ResponseChunksStorageState) {
+	m.response_chunks_storage_state = &rcss
+}
+
+// ResponseChunksStorageState returns the value of the "response_chunks_storage_state" field in the mutation.
+func (m *RequestExecutionMutation) ResponseChunksStorageState() (r requestexecution.ResponseChunksStorageState, exists bool) {
+	v := m.response_chunks_storage_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResponseChunksStorageState returns the old "response_chunks_storage_state" field's value of the RequestExecution entity.
+// If the RequestExecution object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RequestExecutionMutation) OldResponseChunksStorageState(ctx context.Context) (v *requestexecution.ResponseChunksStorageState, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResponseChunksStorageState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResponseChunksStorageState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResponseChunksStorageState: %w", err)
+	}
+	return oldValue.ResponseChunksStorageState, nil
+}
+
+// ClearResponseChunksStorageState clears the value of the "response_chunks_storage_state" field.
+func (m *RequestExecutionMutation) ClearResponseChunksStorageState() {
+	m.response_chunks_storage_state = nil
+	m.clearedFields[requestexecution.FieldResponseChunksStorageState] = struct{}{}
+}
+
+// ResponseChunksStorageStateCleared returns if the "response_chunks_storage_state" field was cleared in this mutation.
+func (m *RequestExecutionMutation) ResponseChunksStorageStateCleared() bool {
+	_, ok := m.clearedFields[requestexecution.FieldResponseChunksStorageState]
+	return ok
+}
+
+// ResetResponseChunksStorageState resets all changes to the "response_chunks_storage_state" field.
+func (m *RequestExecutionMutation) ResetResponseChunksStorageState() {
+	m.response_chunks_storage_state = nil
+	delete(m.clearedFields, requestexecution.FieldResponseChunksStorageState)
 }
 
 // SetErrorMessage sets the "error_message" field.
@@ -27367,7 +27736,7 @@ func (m *RequestExecutionMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *RequestExecutionMutation) Fields() []string {
-	fields := make([]string, 0, 28)
+	fields := make([]string, 0, 31)
 	if m.created_at != nil {
 		fields = append(fields, requestexecution.FieldCreatedAt)
 	}
@@ -27413,14 +27782,23 @@ func (m *RequestExecutionMutation) Fields() []string {
 	if m.request_body_chunked != nil {
 		fields = append(fields, requestexecution.FieldRequestBodyChunked)
 	}
+	if m.request_body_storage_state != nil {
+		fields = append(fields, requestexecution.FieldRequestBodyStorageState)
+	}
 	if m.response_headers != nil {
 		fields = append(fields, requestexecution.FieldResponseHeaders)
 	}
 	if m.response_body != nil {
 		fields = append(fields, requestexecution.FieldResponseBody)
 	}
+	if m.response_body_storage_state != nil {
+		fields = append(fields, requestexecution.FieldResponseBodyStorageState)
+	}
 	if m.response_chunks != nil {
 		fields = append(fields, requestexecution.FieldResponseChunks)
+	}
+	if m.response_chunks_storage_state != nil {
+		fields = append(fields, requestexecution.FieldResponseChunksStorageState)
 	}
 	if m.error_message != nil {
 		fields = append(fields, requestexecution.FieldErrorMessage)
@@ -27490,12 +27868,18 @@ func (m *RequestExecutionMutation) Field(name string) (ent.Value, bool) {
 		return m.RequestBody()
 	case requestexecution.FieldRequestBodyChunked:
 		return m.RequestBodyChunked()
+	case requestexecution.FieldRequestBodyStorageState:
+		return m.RequestBodyStorageState()
 	case requestexecution.FieldResponseHeaders:
 		return m.ResponseHeaders()
 	case requestexecution.FieldResponseBody:
 		return m.ResponseBody()
+	case requestexecution.FieldResponseBodyStorageState:
+		return m.ResponseBodyStorageState()
 	case requestexecution.FieldResponseChunks:
 		return m.ResponseChunks()
+	case requestexecution.FieldResponseChunksStorageState:
+		return m.ResponseChunksStorageState()
 	case requestexecution.FieldErrorMessage:
 		return m.ErrorMessage()
 	case requestexecution.FieldResponseStatusCode:
@@ -27555,12 +27939,18 @@ func (m *RequestExecutionMutation) OldField(ctx context.Context, name string) (e
 		return m.OldRequestBody(ctx)
 	case requestexecution.FieldRequestBodyChunked:
 		return m.OldRequestBodyChunked(ctx)
+	case requestexecution.FieldRequestBodyStorageState:
+		return m.OldRequestBodyStorageState(ctx)
 	case requestexecution.FieldResponseHeaders:
 		return m.OldResponseHeaders(ctx)
 	case requestexecution.FieldResponseBody:
 		return m.OldResponseBody(ctx)
+	case requestexecution.FieldResponseBodyStorageState:
+		return m.OldResponseBodyStorageState(ctx)
 	case requestexecution.FieldResponseChunks:
 		return m.OldResponseChunks(ctx)
+	case requestexecution.FieldResponseChunksStorageState:
+		return m.OldResponseChunksStorageState(ctx)
 	case requestexecution.FieldErrorMessage:
 		return m.OldErrorMessage(ctx)
 	case requestexecution.FieldResponseStatusCode:
@@ -27695,6 +28085,13 @@ func (m *RequestExecutionMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetRequestBodyChunked(v)
 		return nil
+	case requestexecution.FieldRequestBodyStorageState:
+		v, ok := value.(requestexecution.RequestBodyStorageState)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestBodyStorageState(v)
+		return nil
 	case requestexecution.FieldResponseHeaders:
 		v, ok := value.(objects.JSONRawMessage)
 		if !ok {
@@ -27709,12 +28106,26 @@ func (m *RequestExecutionMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetResponseBody(v)
 		return nil
+	case requestexecution.FieldResponseBodyStorageState:
+		v, ok := value.(requestexecution.ResponseBodyStorageState)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResponseBodyStorageState(v)
+		return nil
 	case requestexecution.FieldResponseChunks:
 		v, ok := value.([]objects.JSONRawMessage)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetResponseChunks(v)
+		return nil
+	case requestexecution.FieldResponseChunksStorageState:
+		v, ok := value.(requestexecution.ResponseChunksStorageState)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResponseChunksStorageState(v)
 		return nil
 	case requestexecution.FieldErrorMessage:
 		v, ok := value.(string)
@@ -27912,14 +28323,23 @@ func (m *RequestExecutionMutation) ClearedFields() []string {
 	if m.FieldCleared(requestexecution.FieldChannelAPIKeySuffix) {
 		fields = append(fields, requestexecution.FieldChannelAPIKeySuffix)
 	}
+	if m.FieldCleared(requestexecution.FieldRequestBodyStorageState) {
+		fields = append(fields, requestexecution.FieldRequestBodyStorageState)
+	}
 	if m.FieldCleared(requestexecution.FieldResponseHeaders) {
 		fields = append(fields, requestexecution.FieldResponseHeaders)
 	}
 	if m.FieldCleared(requestexecution.FieldResponseBody) {
 		fields = append(fields, requestexecution.FieldResponseBody)
 	}
+	if m.FieldCleared(requestexecution.FieldResponseBodyStorageState) {
+		fields = append(fields, requestexecution.FieldResponseBodyStorageState)
+	}
 	if m.FieldCleared(requestexecution.FieldResponseChunks) {
 		fields = append(fields, requestexecution.FieldResponseChunks)
+	}
+	if m.FieldCleared(requestexecution.FieldResponseChunksStorageState) {
+		fields = append(fields, requestexecution.FieldResponseChunksStorageState)
 	}
 	if m.FieldCleared(requestexecution.FieldErrorMessage) {
 		fields = append(fields, requestexecution.FieldErrorMessage)
@@ -27977,14 +28397,23 @@ func (m *RequestExecutionMutation) ClearField(name string) error {
 	case requestexecution.FieldChannelAPIKeySuffix:
 		m.ClearChannelAPIKeySuffix()
 		return nil
+	case requestexecution.FieldRequestBodyStorageState:
+		m.ClearRequestBodyStorageState()
+		return nil
 	case requestexecution.FieldResponseHeaders:
 		m.ClearResponseHeaders()
 		return nil
 	case requestexecution.FieldResponseBody:
 		m.ClearResponseBody()
 		return nil
+	case requestexecution.FieldResponseBodyStorageState:
+		m.ClearResponseBodyStorageState()
+		return nil
 	case requestexecution.FieldResponseChunks:
 		m.ClearResponseChunks()
+		return nil
+	case requestexecution.FieldResponseChunksStorageState:
+		m.ClearResponseChunksStorageState()
 		return nil
 	case requestexecution.FieldErrorMessage:
 		m.ClearErrorMessage()
@@ -28060,14 +28489,23 @@ func (m *RequestExecutionMutation) ResetField(name string) error {
 	case requestexecution.FieldRequestBodyChunked:
 		m.ResetRequestBodyChunked()
 		return nil
+	case requestexecution.FieldRequestBodyStorageState:
+		m.ResetRequestBodyStorageState()
+		return nil
 	case requestexecution.FieldResponseHeaders:
 		m.ResetResponseHeaders()
 		return nil
 	case requestexecution.FieldResponseBody:
 		m.ResetResponseBody()
 		return nil
+	case requestexecution.FieldResponseBodyStorageState:
+		m.ResetResponseBodyStorageState()
+		return nil
 	case requestexecution.FieldResponseChunks:
 		m.ResetResponseChunks()
+		return nil
+	case requestexecution.FieldResponseChunksStorageState:
+		m.ResetResponseChunksStorageState()
 		return nil
 	case requestexecution.FieldErrorMessage:
 		m.ResetErrorMessage()

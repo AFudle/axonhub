@@ -855,6 +855,36 @@ func RequestBodyChunkedNEQ(v bool) predicate.RequestExecution {
 	return predicate.RequestExecution(sql.FieldNEQ(FieldRequestBodyChunked, v))
 }
 
+// RequestBodyStorageStateEQ applies the EQ predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateEQ(v RequestBodyStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldEQ(FieldRequestBodyStorageState, v))
+}
+
+// RequestBodyStorageStateNEQ applies the NEQ predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateNEQ(v RequestBodyStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldNEQ(FieldRequestBodyStorageState, v))
+}
+
+// RequestBodyStorageStateIn applies the In predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateIn(vs ...RequestBodyStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldIn(FieldRequestBodyStorageState, vs...))
+}
+
+// RequestBodyStorageStateNotIn applies the NotIn predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateNotIn(vs ...RequestBodyStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldNotIn(FieldRequestBodyStorageState, vs...))
+}
+
+// RequestBodyStorageStateIsNil applies the IsNil predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateIsNil() predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldIsNull(FieldRequestBodyStorageState))
+}
+
+// RequestBodyStorageStateNotNil applies the NotNil predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateNotNil() predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldNotNull(FieldRequestBodyStorageState))
+}
+
 // ResponseHeadersIsNil applies the IsNil predicate on the "response_headers" field.
 func ResponseHeadersIsNil() predicate.RequestExecution {
 	return predicate.RequestExecution(sql.FieldIsNull(FieldResponseHeaders))
@@ -875,6 +905,36 @@ func ResponseBodyNotNil() predicate.RequestExecution {
 	return predicate.RequestExecution(sql.FieldNotNull(FieldResponseBody))
 }
 
+// ResponseBodyStorageStateEQ applies the EQ predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateEQ(v ResponseBodyStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldEQ(FieldResponseBodyStorageState, v))
+}
+
+// ResponseBodyStorageStateNEQ applies the NEQ predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateNEQ(v ResponseBodyStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldNEQ(FieldResponseBodyStorageState, v))
+}
+
+// ResponseBodyStorageStateIn applies the In predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateIn(vs ...ResponseBodyStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldIn(FieldResponseBodyStorageState, vs...))
+}
+
+// ResponseBodyStorageStateNotIn applies the NotIn predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateNotIn(vs ...ResponseBodyStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldNotIn(FieldResponseBodyStorageState, vs...))
+}
+
+// ResponseBodyStorageStateIsNil applies the IsNil predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateIsNil() predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldIsNull(FieldResponseBodyStorageState))
+}
+
+// ResponseBodyStorageStateNotNil applies the NotNil predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateNotNil() predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldNotNull(FieldResponseBodyStorageState))
+}
+
 // ResponseChunksIsNil applies the IsNil predicate on the "response_chunks" field.
 func ResponseChunksIsNil() predicate.RequestExecution {
 	return predicate.RequestExecution(sql.FieldIsNull(FieldResponseChunks))
@@ -883,6 +943,36 @@ func ResponseChunksIsNil() predicate.RequestExecution {
 // ResponseChunksNotNil applies the NotNil predicate on the "response_chunks" field.
 func ResponseChunksNotNil() predicate.RequestExecution {
 	return predicate.RequestExecution(sql.FieldNotNull(FieldResponseChunks))
+}
+
+// ResponseChunksStorageStateEQ applies the EQ predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateEQ(v ResponseChunksStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldEQ(FieldResponseChunksStorageState, v))
+}
+
+// ResponseChunksStorageStateNEQ applies the NEQ predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateNEQ(v ResponseChunksStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldNEQ(FieldResponseChunksStorageState, v))
+}
+
+// ResponseChunksStorageStateIn applies the In predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateIn(vs ...ResponseChunksStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldIn(FieldResponseChunksStorageState, vs...))
+}
+
+// ResponseChunksStorageStateNotIn applies the NotIn predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateNotIn(vs ...ResponseChunksStorageState) predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldNotIn(FieldResponseChunksStorageState, vs...))
+}
+
+// ResponseChunksStorageStateIsNil applies the IsNil predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateIsNil() predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldIsNull(FieldResponseChunksStorageState))
+}
+
+// ResponseChunksStorageStateNotNil applies the NotNil predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateNotNil() predicate.RequestExecution {
+	return predicate.RequestExecution(sql.FieldNotNull(FieldResponseChunksStorageState))
 }
 
 // ErrorMessageEQ applies the EQ predicate on the "error_message" field.

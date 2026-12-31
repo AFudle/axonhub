@@ -213,6 +213,20 @@ func (_c *RequestExecutionCreate) SetNillableRequestBodyChunked(v *bool) *Reques
 	return _c
 }
 
+// SetRequestBodyStorageState sets the "request_body_storage_state" field.
+func (_c *RequestExecutionCreate) SetRequestBodyStorageState(v requestexecution.RequestBodyStorageState) *RequestExecutionCreate {
+	_c.mutation.SetRequestBodyStorageState(v)
+	return _c
+}
+
+// SetNillableRequestBodyStorageState sets the "request_body_storage_state" field if the given value is not nil.
+func (_c *RequestExecutionCreate) SetNillableRequestBodyStorageState(v *requestexecution.RequestBodyStorageState) *RequestExecutionCreate {
+	if v != nil {
+		_c.SetRequestBodyStorageState(*v)
+	}
+	return _c
+}
+
 // SetResponseHeaders sets the "response_headers" field.
 func (_c *RequestExecutionCreate) SetResponseHeaders(v objects.JSONRawMessage) *RequestExecutionCreate {
 	_c.mutation.SetResponseHeaders(v)
@@ -225,9 +239,37 @@ func (_c *RequestExecutionCreate) SetResponseBody(v objects.JSONRawMessage) *Req
 	return _c
 }
 
+// SetResponseBodyStorageState sets the "response_body_storage_state" field.
+func (_c *RequestExecutionCreate) SetResponseBodyStorageState(v requestexecution.ResponseBodyStorageState) *RequestExecutionCreate {
+	_c.mutation.SetResponseBodyStorageState(v)
+	return _c
+}
+
+// SetNillableResponseBodyStorageState sets the "response_body_storage_state" field if the given value is not nil.
+func (_c *RequestExecutionCreate) SetNillableResponseBodyStorageState(v *requestexecution.ResponseBodyStorageState) *RequestExecutionCreate {
+	if v != nil {
+		_c.SetResponseBodyStorageState(*v)
+	}
+	return _c
+}
+
 // SetResponseChunks sets the "response_chunks" field.
 func (_c *RequestExecutionCreate) SetResponseChunks(v []objects.JSONRawMessage) *RequestExecutionCreate {
 	_c.mutation.SetResponseChunks(v)
+	return _c
+}
+
+// SetResponseChunksStorageState sets the "response_chunks_storage_state" field.
+func (_c *RequestExecutionCreate) SetResponseChunksStorageState(v requestexecution.ResponseChunksStorageState) *RequestExecutionCreate {
+	_c.mutation.SetResponseChunksStorageState(v)
+	return _c
+}
+
+// SetNillableResponseChunksStorageState sets the "response_chunks_storage_state" field if the given value is not nil.
+func (_c *RequestExecutionCreate) SetNillableResponseChunksStorageState(v *requestexecution.ResponseChunksStorageState) *RequestExecutionCreate {
+	if v != nil {
+		_c.SetResponseChunksStorageState(*v)
+	}
 	return _c
 }
 
@@ -489,6 +531,21 @@ func (_c *RequestExecutionCreate) check() error {
 	if _, ok := _c.mutation.RequestBodyChunked(); !ok {
 		return &ValidationError{Name: "request_body_chunked", err: errors.New(`ent: missing required field "RequestExecution.request_body_chunked"`)}
 	}
+	if v, ok := _c.mutation.RequestBodyStorageState(); ok {
+		if err := requestexecution.RequestBodyStorageStateValidator(v); err != nil {
+			return &ValidationError{Name: "request_body_storage_state", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.request_body_storage_state": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ResponseBodyStorageState(); ok {
+		if err := requestexecution.ResponseBodyStorageStateValidator(v); err != nil {
+			return &ValidationError{Name: "response_body_storage_state", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.response_body_storage_state": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.ResponseChunksStorageState(); ok {
+		if err := requestexecution.ResponseChunksStorageStateValidator(v); err != nil {
+			return &ValidationError{Name: "response_chunks_storage_state", err: fmt.Errorf(`ent: validator failed for field "RequestExecution.response_chunks_storage_state": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Status(); !ok {
 		return &ValidationError{Name: "status", err: errors.New(`ent: missing required field "RequestExecution.status"`)}
 	}
@@ -581,6 +638,10 @@ func (_c *RequestExecutionCreate) createSpec() (*RequestExecution, *sqlgraph.Cre
 		_spec.SetField(requestexecution.FieldRequestBodyChunked, field.TypeBool, value)
 		_node.RequestBodyChunked = value
 	}
+	if value, ok := _c.mutation.RequestBodyStorageState(); ok {
+		_spec.SetField(requestexecution.FieldRequestBodyStorageState, field.TypeEnum, value)
+		_node.RequestBodyStorageState = &value
+	}
 	if value, ok := _c.mutation.ResponseHeaders(); ok {
 		_spec.SetField(requestexecution.FieldResponseHeaders, field.TypeJSON, value)
 		_node.ResponseHeaders = value
@@ -589,9 +650,17 @@ func (_c *RequestExecutionCreate) createSpec() (*RequestExecution, *sqlgraph.Cre
 		_spec.SetField(requestexecution.FieldResponseBody, field.TypeJSON, value)
 		_node.ResponseBody = value
 	}
+	if value, ok := _c.mutation.ResponseBodyStorageState(); ok {
+		_spec.SetField(requestexecution.FieldResponseBodyStorageState, field.TypeEnum, value)
+		_node.ResponseBodyStorageState = &value
+	}
 	if value, ok := _c.mutation.ResponseChunks(); ok {
 		_spec.SetField(requestexecution.FieldResponseChunks, field.TypeJSON, value)
 		_node.ResponseChunks = value
+	}
+	if value, ok := _c.mutation.ResponseChunksStorageState(); ok {
+		_spec.SetField(requestexecution.FieldResponseChunksStorageState, field.TypeEnum, value)
+		_node.ResponseChunksStorageState = &value
 	}
 	if value, ok := _c.mutation.ErrorMessage(); ok {
 		_spec.SetField(requestexecution.FieldErrorMessage, field.TypeString, value)
@@ -812,6 +881,24 @@ func (u *RequestExecutionUpsert) UpdateRequestBodyChunked() *RequestExecutionUps
 	return u
 }
 
+// SetRequestBodyStorageState sets the "request_body_storage_state" field.
+func (u *RequestExecutionUpsert) SetRequestBodyStorageState(v requestexecution.RequestBodyStorageState) *RequestExecutionUpsert {
+	u.Set(requestexecution.FieldRequestBodyStorageState, v)
+	return u
+}
+
+// UpdateRequestBodyStorageState sets the "request_body_storage_state" field to the value that was provided on create.
+func (u *RequestExecutionUpsert) UpdateRequestBodyStorageState() *RequestExecutionUpsert {
+	u.SetExcluded(requestexecution.FieldRequestBodyStorageState)
+	return u
+}
+
+// ClearRequestBodyStorageState clears the value of the "request_body_storage_state" field.
+func (u *RequestExecutionUpsert) ClearRequestBodyStorageState() *RequestExecutionUpsert {
+	u.SetNull(requestexecution.FieldRequestBodyStorageState)
+	return u
+}
+
 // SetResponseHeaders sets the "response_headers" field.
 func (u *RequestExecutionUpsert) SetResponseHeaders(v objects.JSONRawMessage) *RequestExecutionUpsert {
 	u.Set(requestexecution.FieldResponseHeaders, v)
@@ -848,6 +935,24 @@ func (u *RequestExecutionUpsert) ClearResponseBody() *RequestExecutionUpsert {
 	return u
 }
 
+// SetResponseBodyStorageState sets the "response_body_storage_state" field.
+func (u *RequestExecutionUpsert) SetResponseBodyStorageState(v requestexecution.ResponseBodyStorageState) *RequestExecutionUpsert {
+	u.Set(requestexecution.FieldResponseBodyStorageState, v)
+	return u
+}
+
+// UpdateResponseBodyStorageState sets the "response_body_storage_state" field to the value that was provided on create.
+func (u *RequestExecutionUpsert) UpdateResponseBodyStorageState() *RequestExecutionUpsert {
+	u.SetExcluded(requestexecution.FieldResponseBodyStorageState)
+	return u
+}
+
+// ClearResponseBodyStorageState clears the value of the "response_body_storage_state" field.
+func (u *RequestExecutionUpsert) ClearResponseBodyStorageState() *RequestExecutionUpsert {
+	u.SetNull(requestexecution.FieldResponseBodyStorageState)
+	return u
+}
+
 // SetResponseChunks sets the "response_chunks" field.
 func (u *RequestExecutionUpsert) SetResponseChunks(v []objects.JSONRawMessage) *RequestExecutionUpsert {
 	u.Set(requestexecution.FieldResponseChunks, v)
@@ -863,6 +968,24 @@ func (u *RequestExecutionUpsert) UpdateResponseChunks() *RequestExecutionUpsert 
 // ClearResponseChunks clears the value of the "response_chunks" field.
 func (u *RequestExecutionUpsert) ClearResponseChunks() *RequestExecutionUpsert {
 	u.SetNull(requestexecution.FieldResponseChunks)
+	return u
+}
+
+// SetResponseChunksStorageState sets the "response_chunks_storage_state" field.
+func (u *RequestExecutionUpsert) SetResponseChunksStorageState(v requestexecution.ResponseChunksStorageState) *RequestExecutionUpsert {
+	u.Set(requestexecution.FieldResponseChunksStorageState, v)
+	return u
+}
+
+// UpdateResponseChunksStorageState sets the "response_chunks_storage_state" field to the value that was provided on create.
+func (u *RequestExecutionUpsert) UpdateResponseChunksStorageState() *RequestExecutionUpsert {
+	u.SetExcluded(requestexecution.FieldResponseChunksStorageState)
+	return u
+}
+
+// ClearResponseChunksStorageState clears the value of the "response_chunks_storage_state" field.
+func (u *RequestExecutionUpsert) ClearResponseChunksStorageState() *RequestExecutionUpsert {
+	u.SetNull(requestexecution.FieldResponseChunksStorageState)
 	return u
 }
 
@@ -1188,6 +1311,27 @@ func (u *RequestExecutionUpsertOne) UpdateRequestBodyChunked() *RequestExecution
 	})
 }
 
+// SetRequestBodyStorageState sets the "request_body_storage_state" field.
+func (u *RequestExecutionUpsertOne) SetRequestBodyStorageState(v requestexecution.RequestBodyStorageState) *RequestExecutionUpsertOne {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.SetRequestBodyStorageState(v)
+	})
+}
+
+// UpdateRequestBodyStorageState sets the "request_body_storage_state" field to the value that was provided on create.
+func (u *RequestExecutionUpsertOne) UpdateRequestBodyStorageState() *RequestExecutionUpsertOne {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.UpdateRequestBodyStorageState()
+	})
+}
+
+// ClearRequestBodyStorageState clears the value of the "request_body_storage_state" field.
+func (u *RequestExecutionUpsertOne) ClearRequestBodyStorageState() *RequestExecutionUpsertOne {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.ClearRequestBodyStorageState()
+	})
+}
+
 // SetResponseHeaders sets the "response_headers" field.
 func (u *RequestExecutionUpsertOne) SetResponseHeaders(v objects.JSONRawMessage) *RequestExecutionUpsertOne {
 	return u.Update(func(s *RequestExecutionUpsert) {
@@ -1230,6 +1374,27 @@ func (u *RequestExecutionUpsertOne) ClearResponseBody() *RequestExecutionUpsertO
 	})
 }
 
+// SetResponseBodyStorageState sets the "response_body_storage_state" field.
+func (u *RequestExecutionUpsertOne) SetResponseBodyStorageState(v requestexecution.ResponseBodyStorageState) *RequestExecutionUpsertOne {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.SetResponseBodyStorageState(v)
+	})
+}
+
+// UpdateResponseBodyStorageState sets the "response_body_storage_state" field to the value that was provided on create.
+func (u *RequestExecutionUpsertOne) UpdateResponseBodyStorageState() *RequestExecutionUpsertOne {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.UpdateResponseBodyStorageState()
+	})
+}
+
+// ClearResponseBodyStorageState clears the value of the "response_body_storage_state" field.
+func (u *RequestExecutionUpsertOne) ClearResponseBodyStorageState() *RequestExecutionUpsertOne {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.ClearResponseBodyStorageState()
+	})
+}
+
 // SetResponseChunks sets the "response_chunks" field.
 func (u *RequestExecutionUpsertOne) SetResponseChunks(v []objects.JSONRawMessage) *RequestExecutionUpsertOne {
 	return u.Update(func(s *RequestExecutionUpsert) {
@@ -1248,6 +1413,27 @@ func (u *RequestExecutionUpsertOne) UpdateResponseChunks() *RequestExecutionUpse
 func (u *RequestExecutionUpsertOne) ClearResponseChunks() *RequestExecutionUpsertOne {
 	return u.Update(func(s *RequestExecutionUpsert) {
 		s.ClearResponseChunks()
+	})
+}
+
+// SetResponseChunksStorageState sets the "response_chunks_storage_state" field.
+func (u *RequestExecutionUpsertOne) SetResponseChunksStorageState(v requestexecution.ResponseChunksStorageState) *RequestExecutionUpsertOne {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.SetResponseChunksStorageState(v)
+	})
+}
+
+// UpdateResponseChunksStorageState sets the "response_chunks_storage_state" field to the value that was provided on create.
+func (u *RequestExecutionUpsertOne) UpdateResponseChunksStorageState() *RequestExecutionUpsertOne {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.UpdateResponseChunksStorageState()
+	})
+}
+
+// ClearResponseChunksStorageState clears the value of the "response_chunks_storage_state" field.
+func (u *RequestExecutionUpsertOne) ClearResponseChunksStorageState() *RequestExecutionUpsertOne {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.ClearResponseChunksStorageState()
 	})
 }
 
@@ -1768,6 +1954,27 @@ func (u *RequestExecutionUpsertBulk) UpdateRequestBodyChunked() *RequestExecutio
 	})
 }
 
+// SetRequestBodyStorageState sets the "request_body_storage_state" field.
+func (u *RequestExecutionUpsertBulk) SetRequestBodyStorageState(v requestexecution.RequestBodyStorageState) *RequestExecutionUpsertBulk {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.SetRequestBodyStorageState(v)
+	})
+}
+
+// UpdateRequestBodyStorageState sets the "request_body_storage_state" field to the value that was provided on create.
+func (u *RequestExecutionUpsertBulk) UpdateRequestBodyStorageState() *RequestExecutionUpsertBulk {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.UpdateRequestBodyStorageState()
+	})
+}
+
+// ClearRequestBodyStorageState clears the value of the "request_body_storage_state" field.
+func (u *RequestExecutionUpsertBulk) ClearRequestBodyStorageState() *RequestExecutionUpsertBulk {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.ClearRequestBodyStorageState()
+	})
+}
+
 // SetResponseHeaders sets the "response_headers" field.
 func (u *RequestExecutionUpsertBulk) SetResponseHeaders(v objects.JSONRawMessage) *RequestExecutionUpsertBulk {
 	return u.Update(func(s *RequestExecutionUpsert) {
@@ -1810,6 +2017,27 @@ func (u *RequestExecutionUpsertBulk) ClearResponseBody() *RequestExecutionUpsert
 	})
 }
 
+// SetResponseBodyStorageState sets the "response_body_storage_state" field.
+func (u *RequestExecutionUpsertBulk) SetResponseBodyStorageState(v requestexecution.ResponseBodyStorageState) *RequestExecutionUpsertBulk {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.SetResponseBodyStorageState(v)
+	})
+}
+
+// UpdateResponseBodyStorageState sets the "response_body_storage_state" field to the value that was provided on create.
+func (u *RequestExecutionUpsertBulk) UpdateResponseBodyStorageState() *RequestExecutionUpsertBulk {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.UpdateResponseBodyStorageState()
+	})
+}
+
+// ClearResponseBodyStorageState clears the value of the "response_body_storage_state" field.
+func (u *RequestExecutionUpsertBulk) ClearResponseBodyStorageState() *RequestExecutionUpsertBulk {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.ClearResponseBodyStorageState()
+	})
+}
+
 // SetResponseChunks sets the "response_chunks" field.
 func (u *RequestExecutionUpsertBulk) SetResponseChunks(v []objects.JSONRawMessage) *RequestExecutionUpsertBulk {
 	return u.Update(func(s *RequestExecutionUpsert) {
@@ -1828,6 +2056,27 @@ func (u *RequestExecutionUpsertBulk) UpdateResponseChunks() *RequestExecutionUps
 func (u *RequestExecutionUpsertBulk) ClearResponseChunks() *RequestExecutionUpsertBulk {
 	return u.Update(func(s *RequestExecutionUpsert) {
 		s.ClearResponseChunks()
+	})
+}
+
+// SetResponseChunksStorageState sets the "response_chunks_storage_state" field.
+func (u *RequestExecutionUpsertBulk) SetResponseChunksStorageState(v requestexecution.ResponseChunksStorageState) *RequestExecutionUpsertBulk {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.SetResponseChunksStorageState(v)
+	})
+}
+
+// UpdateResponseChunksStorageState sets the "response_chunks_storage_state" field to the value that was provided on create.
+func (u *RequestExecutionUpsertBulk) UpdateResponseChunksStorageState() *RequestExecutionUpsertBulk {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.UpdateResponseChunksStorageState()
+	})
+}
+
+// ClearResponseChunksStorageState clears the value of the "response_chunks_storage_state" field.
+func (u *RequestExecutionUpsertBulk) ClearResponseChunksStorageState() *RequestExecutionUpsertBulk {
+	return u.Update(func(s *RequestExecutionUpsert) {
+		s.ClearResponseChunksStorageState()
 	})
 }
 

@@ -95,6 +95,12 @@ func (Request) Fields() []ent.Field {
 			Default(false).
 			Annotations(entgql.Skip()).
 			Comment("Request body is a manifest referencing project-scoped content chunks"),
+		field.Enum("request_body_storage_state").
+			Values("database", "external_pending", "external", "write_failed", "not_stored", "cleared").
+			Optional().
+			Nillable().
+			Annotations(entgql.Skip()).
+			Comment("Persistence state of request_body payload"),
 		// The final response to the user.
 		field.JSON("response_headers", objects.JSONRawMessage{}).
 			Optional().
@@ -103,10 +109,22 @@ func (Request) Fields() []ent.Field {
 		field.JSON("response_body", objects.JSONRawMessage{}).Optional().Annotations(
 			entgql.Directives(forceResolver()),
 		),
+		field.Enum("response_body_storage_state").
+			Values("database", "external_pending", "external", "write_failed", "not_stored", "cleared").
+			Optional().
+			Nillable().
+			Annotations(entgql.Skip()).
+			Comment("Persistence state of response_body payload"),
 		// The response chunks to the user.
 		field.JSON("response_chunks", []objects.JSONRawMessage{}).Optional().Annotations(
 			entgql.Directives(forceResolver()),
 		),
+		field.Enum("response_chunks_storage_state").
+			Values("database", "external_pending", "external", "write_failed", "not_stored", "cleared").
+			Optional().
+			Nillable().
+			Annotations(entgql.Skip()).
+			Comment("Persistence state of response_chunks payload"),
 		field.Int("channel_id").Optional(),
 		// External ID for tracking requests in external systems
 		field.String("external_id").

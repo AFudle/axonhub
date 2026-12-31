@@ -655,6 +655,36 @@ func RequestBodyChunkedNEQ(v bool) predicate.Request {
 	return predicate.Request(sql.FieldNEQ(FieldRequestBodyChunked, v))
 }
 
+// RequestBodyStorageStateEQ applies the EQ predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateEQ(v RequestBodyStorageState) predicate.Request {
+	return predicate.Request(sql.FieldEQ(FieldRequestBodyStorageState, v))
+}
+
+// RequestBodyStorageStateNEQ applies the NEQ predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateNEQ(v RequestBodyStorageState) predicate.Request {
+	return predicate.Request(sql.FieldNEQ(FieldRequestBodyStorageState, v))
+}
+
+// RequestBodyStorageStateIn applies the In predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateIn(vs ...RequestBodyStorageState) predicate.Request {
+	return predicate.Request(sql.FieldIn(FieldRequestBodyStorageState, vs...))
+}
+
+// RequestBodyStorageStateNotIn applies the NotIn predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateNotIn(vs ...RequestBodyStorageState) predicate.Request {
+	return predicate.Request(sql.FieldNotIn(FieldRequestBodyStorageState, vs...))
+}
+
+// RequestBodyStorageStateIsNil applies the IsNil predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateIsNil() predicate.Request {
+	return predicate.Request(sql.FieldIsNull(FieldRequestBodyStorageState))
+}
+
+// RequestBodyStorageStateNotNil applies the NotNil predicate on the "request_body_storage_state" field.
+func RequestBodyStorageStateNotNil() predicate.Request {
+	return predicate.Request(sql.FieldNotNull(FieldRequestBodyStorageState))
+}
+
 // ResponseHeadersIsNil applies the IsNil predicate on the "response_headers" field.
 func ResponseHeadersIsNil() predicate.Request {
 	return predicate.Request(sql.FieldIsNull(FieldResponseHeaders))
@@ -675,6 +705,36 @@ func ResponseBodyNotNil() predicate.Request {
 	return predicate.Request(sql.FieldNotNull(FieldResponseBody))
 }
 
+// ResponseBodyStorageStateEQ applies the EQ predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateEQ(v ResponseBodyStorageState) predicate.Request {
+	return predicate.Request(sql.FieldEQ(FieldResponseBodyStorageState, v))
+}
+
+// ResponseBodyStorageStateNEQ applies the NEQ predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateNEQ(v ResponseBodyStorageState) predicate.Request {
+	return predicate.Request(sql.FieldNEQ(FieldResponseBodyStorageState, v))
+}
+
+// ResponseBodyStorageStateIn applies the In predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateIn(vs ...ResponseBodyStorageState) predicate.Request {
+	return predicate.Request(sql.FieldIn(FieldResponseBodyStorageState, vs...))
+}
+
+// ResponseBodyStorageStateNotIn applies the NotIn predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateNotIn(vs ...ResponseBodyStorageState) predicate.Request {
+	return predicate.Request(sql.FieldNotIn(FieldResponseBodyStorageState, vs...))
+}
+
+// ResponseBodyStorageStateIsNil applies the IsNil predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateIsNil() predicate.Request {
+	return predicate.Request(sql.FieldIsNull(FieldResponseBodyStorageState))
+}
+
+// ResponseBodyStorageStateNotNil applies the NotNil predicate on the "response_body_storage_state" field.
+func ResponseBodyStorageStateNotNil() predicate.Request {
+	return predicate.Request(sql.FieldNotNull(FieldResponseBodyStorageState))
+}
+
 // ResponseChunksIsNil applies the IsNil predicate on the "response_chunks" field.
 func ResponseChunksIsNil() predicate.Request {
 	return predicate.Request(sql.FieldIsNull(FieldResponseChunks))
@@ -683,6 +743,36 @@ func ResponseChunksIsNil() predicate.Request {
 // ResponseChunksNotNil applies the NotNil predicate on the "response_chunks" field.
 func ResponseChunksNotNil() predicate.Request {
 	return predicate.Request(sql.FieldNotNull(FieldResponseChunks))
+}
+
+// ResponseChunksStorageStateEQ applies the EQ predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateEQ(v ResponseChunksStorageState) predicate.Request {
+	return predicate.Request(sql.FieldEQ(FieldResponseChunksStorageState, v))
+}
+
+// ResponseChunksStorageStateNEQ applies the NEQ predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateNEQ(v ResponseChunksStorageState) predicate.Request {
+	return predicate.Request(sql.FieldNEQ(FieldResponseChunksStorageState, v))
+}
+
+// ResponseChunksStorageStateIn applies the In predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateIn(vs ...ResponseChunksStorageState) predicate.Request {
+	return predicate.Request(sql.FieldIn(FieldResponseChunksStorageState, vs...))
+}
+
+// ResponseChunksStorageStateNotIn applies the NotIn predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateNotIn(vs ...ResponseChunksStorageState) predicate.Request {
+	return predicate.Request(sql.FieldNotIn(FieldResponseChunksStorageState, vs...))
+}
+
+// ResponseChunksStorageStateIsNil applies the IsNil predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateIsNil() predicate.Request {
+	return predicate.Request(sql.FieldIsNull(FieldResponseChunksStorageState))
+}
+
+// ResponseChunksStorageStateNotNil applies the NotNil predicate on the "response_chunks_storage_state" field.
+func ResponseChunksStorageStateNotNil() predicate.Request {
+	return predicate.Request(sql.FieldNotNull(FieldResponseChunksStorageState))
 }
 
 // ChannelIDEQ applies the EQ predicate on the "channel_id" field.
